@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>茶之道 · HTML 路演</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --paper:#ece0d1;
+      --paper-2:#f4ecdf;
+      --ink:#221711;
+      --ink-soft:#6d5647;
+      --gold:#9b7449;
+      --red:#8b4338;
+      --green:#405247;
+      --tea:#5a6b4e;
+      --tea-light:#8a9a7e;
+      --line:rgba(64,41,28,.13);
+      --line-strong:rgba(64,41,28,.22);
+      --shadow:0 28px 80px rgba(46,28,17,.15);
+      --radius:24px;
+      --radius-lg:34px;
+      --title-size:clamp(2.2rem,5.8vw,5.5rem);
+      --h2-size:clamp(1.65rem,3vw,3rem);
+      --h3-size:clamp(1rem,1.5vw,1.28rem);
+      --body-size:clamp(.9rem,1.12vw,1.08rem);
+      --small-size:clamp(.7rem,.82vw,.86rem);
+      --pad:clamp(1rem,3.4vw,3rem);
+      --gap:clamp(.9rem,1.35vw,1.3rem);
+      --ease:cubic-bezier(.22,1,.36,1);
+    }
+    html,body{height:100%;overflow-x:hidden;background:#e4d5c6;color:var(--ink)}
+    html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+    body{
+      font-family:"Noto Sans SC",sans-serif;
+      background:
+        radial-gradient(circle at 16% 18%, rgba(154,116,73,.15), transparent 26%),
+        radial-gradient(circle at 86% 12%, rgba(83,61,44,.09), transparent 24%),
+        radial-gradient(circle at 50% 80%, rgba(90,107,78,.08), transparent 30%),
+        linear-gradient(135deg,#d7c5b4 0%,#e7dacd 38%,#efe6db 100%);
+      position:relative;
+    }
+    body::before{
+      content:"";
+      position:fixed;inset:0;pointer-events:none;z-index:-2;
+      background:
+        linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,.22)),
+        repeating-linear-gradient(0deg, rgba(128,101,78,.025) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(90deg, rgba(128,101,78,.018) 0 1px, transparent 1px 7px);
+      mix-blend-mode:multiply;
+    }
+    body::after{
+      content:"";
+      position:fixed;inset:0;pointer-events:none;z-index:-1;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(0,0,0,0), rgba(0,0,0,.08));
+    }
+    a{color:inherit;text-decoration:none}
+    img{display:block;max-width:100%}
+
+    /* ===========================================
+       EDIT MODE STYLES
+       =========================================== */
+    body.edit-mode [contenteditable="true"] {
+      outline: 2px dashed var(--gold);
+      outline-offset: 4px;
+      background: rgba(155,116,73,0.05);
+      cursor: text;
+    }
+    
+    body.edit-mode [contenteditable="true"]:hover {
+      outline: 2px solid var(--gold);
+      background: rgba(155,116,73,0.1);
+    }
+    
+    body.edit-mode [contenteditable="true"]:focus {
+      outline: 2px solid var(--red);
+      background: rgba(139,67,56,0.05);
+    }
+
+    /* ===========================================
+       HUD & NAVIGATION
+       =========================================== */
+    .progress{position:fixed;left:0;top:0;width:100%;height:4px;background:rgba(255,255,255,.35);z-index:40}
+    .progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--gold),#c89e66);box-shadow:0 0 18px rgba(155,116,73,.35);transition:width .3s ease}
+    
+    .hud{position:fixed;top:1rem;left:1rem;right:1rem;z-index:35;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:1rem}
+    .hud-pill,.hud-info{pointer-events:auto;background:rgba(255,249,243,.72);backdrop-filter:blur(14px);border:1px solid rgba(77,54,39,.11);box-shadow:0 12px 30px rgba(50,31,20,.08)}
+    .hud-pill{padding:.68rem .95rem;border-radius:999px;font-size:var(--small-size);letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+    .hud-info{padding:.75rem .9rem;border-radius:18px;font-size:var(--small-size);color:var(--ink-soft);display:flex;gap:.8rem;align-items:center}
+    
+    .edit-toggle{position:fixed;top:1rem;right:50%;transform:translateX(50%);z-index:36;padding:.5rem 1rem;border-radius:999px;background:var(--tea);color:#fff;border:none;cursor:pointer;font-size:var(--small-size);opacity:0;transition:opacity .3s ease;pointer-events:auto}
+    .edit-toggle.visible{opacity:1}
+    .edit-toggle:hover{background:var(--green)}
+    
+    .edit-hotzone{position:fixed;top:0;left:50%;transform:translateX(-50%);width:200px;height:60px;z-index:37;cursor:pointer}
+    
+    .save-indicator{position:fixed;bottom:1rem;left:1rem;z-index:36;padding:.5rem 1rem;border-radius:12px;background:rgba(64,82,71,.9);color:#fff;font-size:var(--small-size);opacity:0;transition:opacity .3s ease}
+    .save-indicator.show{opacity:1}
+
+    .nav{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:34;display:flex;flex-direction:column;gap:.58rem}
+    .nav button{width:14px;height:14px;border-radius:50%;border:none;background:rgba(87,59,40,.18);cursor:pointer;transition:transform .25s ease,background .25s ease,box-shadow .25s ease;position:relative}
+    .nav button.active{background:var(--gold);transform:scale(1.14);box-shadow:0 0 0 8px rgba(155,116,73,.13)}
+    .nav button::after{content:attr(data-label);position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);background:rgba(28,21,17,.8);color:#f7efe6;padding:.3rem .55rem;border-radius:999px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .2s ease;pointer-events:none}
+    .nav button:hover::after{opacity:1}
+
+    /* ===========================================
+       SLIDE BASE
+       =========================================== */
+    .slide{height:100vh;height:100dvh;scroll-snap-align:start;position:relative;overflow:hidden;display:flex;align-items:stretch}
+    .slide::before{content:"";position:absolute;inset:12px;border-radius:30px;border:1px solid rgba(87,59,40,.09);pointer-events:none}
+    .slide-content{width:min(1240px,100%);margin:0 auto;padding:var(--pad);display:flex;flex-direction:column;justify-content:center;gap:var(--gap);position:relative;z-index:2}
+
+    /* Theme Variants */
+    .theme-hero{color:#f5ede5;background:
+      linear-gradient(120deg, rgba(16,11,9,.86), rgba(31,19,14,.72) 45%, rgba(34,20,16,.65)),
+      url('https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=1920') center/cover no-repeat}
+    .theme-hero::before{border-color:rgba(255,246,236,.12)}
+    
+    .theme-dark{color:#f5ede5;background:
+      radial-gradient(circle at 20% 18%, rgba(200,150,100,.14), transparent 24%),
+      linear-gradient(135deg,#291a14 0%,#3a241b 36%,#221713 100%)}
+    .theme-dark::before{border-color:rgba(255,246,236,.10)}
+    
+    .theme-paper{background:linear-gradient(180deg, rgba(255,250,244,.82), rgba(240,230,217,.88))}
+    .theme-paper .eyebrow,.theme-paper .capsule{color:var(--gold)}
+    
+    .theme-ink{background:linear-gradient(135deg,#403126 0%,#594233 38%,#34261e 100%);color:#f3eadf}
+    .theme-ink::before{border-color:rgba(255,246,236,.10)}
+    
+    .theme-tea{background:linear-gradient(135deg,#4a5a42 0%,#5a6b4e 38%,#3d4a36 100%);color:#f3eadf}
+    .theme-tea::before{border-color:rgba(255,246,236,.10)}
+
+    /* ===========================================
+       TYPOGRAPHY
+       =========================================== */
+    .eyebrow{display:inline-flex;align-items:center;gap:.65rem;font-size:var(--small-size);letter-spacing:.2em;text-transform:uppercase;color:var(--red)}
+    .eyebrow::before{content:"";display:block;width:42px;height:1px;background:currentColor;opacity:.65}
+    
+    .hero-title,.section-title,.big-calligraphy{font-family:"Noto Serif SC","Cormorant Garamond",serif;line-height:.96;letter-spacing:-.035em}
+    .hero-title{font-size:var(--title-size);max-width:10ch}
+    .section-title{font-size:var(--h2-size);max-width:15ch}
+    .big-calligraphy{font-size:clamp(2.2rem,6vw,5.2rem)}
+    
+    .calligraphy{font-family:"Ma Shan Zheng",cursive;font-size:clamp(1.45rem,2.5vw,2.35rem);color:color-mix(in srgb,var(--gold) 76%, white 8%)}
+    
+    .lede,.body,.card p,.metric span,.note,.caption,.quote,.tiny{font-size:var(--body-size);line-height:1.72;color:var(--ink-soft);text-wrap:pretty}
+    .theme-dark .lede,.theme-dark .body,.theme-dark .note,.theme-dark .caption,.theme-dark .tiny,
+    .theme-ink .lede,.theme-ink .body,.theme-ink .note,.theme-ink .caption,.theme-ink .tiny,
+    .theme-tea .lede,.theme-tea .body,.theme-tea .note,.theme-tea .caption,.theme-tea .tiny{color:rgba(245,237,229,.76)}
+    
+    .quote{font-family:"Noto Serif SC",serif;font-size:clamp(1rem,1.35vw,1.18rem);padding:.95rem 1.05rem;border-left:3px solid var(--gold);background:rgba(255,255,255,.06);border-radius:0 18px 18px 0}
+
+    /* ===========================================
+       GRID LAYOUTS
+       =========================================== */
+    .hero-grid,.two-col,.three-col,.four-col,.metric-row,.timeline,.method-grid,.delivery-grid,.credit-grid,.gallery-grid{display:grid;gap:var(--gap)}
+    .hero-grid,.two-col{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr)}
+    .three-col{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .four-col{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .metric-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .timeline{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .gallery-grid{grid-template-columns:1.2fr .8fr}
+
+    /* ===========================================
+       COMPONENTS
+       =========================================== */
+    .panel,.image-card,.card,.metric,.timeline-item,.method-card,.credit-card,.capsule-list,.notebook,.floating-stack,.sticky-frame{position:relative;border-radius:var(--radius);border:1px solid var(--line);background:rgba(255,250,245,.62);box-shadow:var(--shadow);overflow:hidden}
+    .theme-dark .panel,.theme-dark .image-card,.theme-dark .card,.theme-dark .metric,.theme-dark .timeline-item,.theme-dark .method-card,
+    .theme-ink .panel,.theme-ink .image-card,.theme-ink .card,.theme-ink .metric,.theme-ink .timeline-item,.theme-ink .method-card,
+    .theme-tea .panel,.theme-tea .image-card,.theme-tea .card,.theme-tea .metric,.theme-tea .timeline-item,.theme-tea .method-card{
+      background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.11);box-shadow:0 25px 60px rgba(0,0,0,.25)
+    }
+    .panel,.card,.metric,.timeline-item,.method-card,.credit-card,.notebook,.sticky-frame{padding:clamp(1rem,1.4vw,1.2rem)}
+    .image-card{padding:clamp(.7rem,1vw,.85rem)}
+    .image-card img{width:100%;height:min(55vh,420px);object-fit:cover;border-radius:calc(var(--radius) - 8px);transition:transform .8s var(--ease)}
+    .image-card:hover img{transform:scale(1.04)}
+    .image-card.small img{height:min(33vh,220px)}
+    .image-card.tall img{height:min(66vh,560px);object-position:center top}
+    .image-card .caption{margin-top:.65rem;font-size:var(--small-size)}
+    .source{margin-top:.35rem;font-size:12px;color:inherit;opacity:.82}
+    .source a{text-decoration:underline;text-underline-offset:.18em}
+
+    .capsule-row{display:flex;flex-wrap:wrap;gap:.55rem}
+    .capsule{display:inline-flex;align-items:center;gap:.35rem;padding:.48rem .78rem;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.55);font-size:var(--small-size);letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+    .theme-dark .capsule,.theme-ink .capsule,.theme-tea .capsule{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.11);color:#e6c89a}
+    
+    .metric strong{font-family:"Bodoni Moda",serif;font-size:clamp(1.35rem,2vw,2rem);line-height:1.02;display:block}
+    .metric span{font-size:var(--small-size);display:block;margin-top:.32rem}
+    
+    .card h3,.timeline-item h3,.method-card h3,.credit-card h3,.tabs h3,.hotspot-card h3{font-size:var(--h3-size);line-height:1.2;margin-bottom:.35rem;font-family:"Noto Serif SC",serif}
+    
+    .timeline-item{display:flex;flex-direction:column;gap:.4rem;min-height:190px}
+    .timeline-year{font-family:"Bodoni Moda",serif;font-size:clamp(1.4rem,2.2vw,2.1rem);color:var(--gold)}
+
+    .notebook{background:rgba(248,244,236,.86);color:var(--ink);padding:1.1rem 1.2rem 1.1rem 1.55rem}
+    .notebook::before{content:"";position:absolute;left:18px;top:20px;bottom:20px;width:2px;background:rgba(177,76,60,.2)}
+    .checklist{list-style:none;display:grid;gap:.6rem}
+    .checklist li{display:grid;grid-template-columns:auto 1fr;gap:.65rem;align-items:start;font-size:var(--body-size);line-height:1.55;color:var(--ink-soft)}
+    .checklist li::before{content:"✦";color:var(--red);transform:translateY(.14rem)}
+
+    .floater{position:absolute;border-radius:50%;filter:blur(0);opacity:.24;animation:float 12s ease-in-out infinite}
+    .floater.a{width:260px;height:260px;background:radial-gradient(circle,var(--gold),transparent 70%);top:-80px;right:-60px}
+    .floater.b{width:200px;height:200px;background:radial-gradient(circle,rgba(120,80,55,.75),transparent 68%);bottom:-60px;left:-40px;animation-delay:-6s}
+    .floater.c{width:180px;height:180px;background:radial-gradient(circle,var(--tea-light),transparent 70%);top:40%;left:-40px;animation-delay:-3s}
+
+    .tab-shell{display:grid;gap:.9rem}
+    .tab-row{display:flex;flex-wrap:wrap;gap:.5rem}
+    .tab-btn{padding:.58rem .9rem;border:none;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid var(--line);cursor:pointer;font:inherit;color:var(--ink-soft);transition:transform .2s ease, background .2s ease, color .2s ease}
+    .tab-btn.active{background:var(--gold);color:#fff8f0;transform:translateY(-1px)}
+    .theme-dark .tab-btn,.theme-ink .tab-btn,.theme-tea .tab-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:rgba(255,244,233,.74)}
+    
+    .tab-panel{border-radius:var(--radius);border:1px solid var(--line);background:rgba(255,255,255,.52);padding:1rem;min-height:250px}
+    .theme-dark .tab-panel,.theme-ink .tab-panel,.theme-tea .tab-panel{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.11)}
+    .tab-panel h3{margin-bottom:.5rem}
+    .tab-panel ul{padding-left:1rem;display:grid;gap:.5rem}
+    .tab-panel li{font-size:var(--body-size);line-height:1.6;color:var(--ink-soft)}
+    .theme-dark .tab-panel li,.theme-ink .tab-panel li,.theme-tea .tab-panel li{color:rgba(255,244,233,.76)}
+
+    .stacked{position:relative;min-height:360px}
+    .stacked .layer{position:absolute;inset:auto 0 0 auto;width:min(360px,92%);padding:1rem;border-radius:26px;border:1px solid var(--line);background:rgba(255,255,255,.72);box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+    .theme-dark .stacked .layer,.theme-ink .stacked .layer,.theme-tea .stacked .layer{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1)}
+    .stacked .layer:nth-child(1){top:14px;left:16px;transform:rotate(-4deg)}
+    .stacked .layer:nth-child(2){top:98px;left:54px;transform:rotate(2deg)}
+    .stacked .layer:nth-child(3){top:182px;left:24px;transform:rotate(-1deg)}
+
+    .hotspot-stage{position:relative;overflow:hidden;border-radius:var(--radius-lg);border:1px solid var(--line);box-shadow:var(--shadow)}
+    .hotspot-stage img{width:100%;height:min(56vh,460px);object-fit:cover}
+    .hotspot{position:absolute;display:flex;align-items:center;gap:.55rem}
+    .hotspot-dot{width:12px;height:12px;border-radius:50%;background:#fff1dc;box-shadow:0 0 0 9px rgba(255,241,220,.13),0 0 18px rgba(241,196,125,.42);animation:pulse 2.8s ease-in-out infinite}
+    .hotspot-card{max-width:240px;padding:.65rem .8rem;border-radius:18px;background:rgba(28,18,13,.78);backdrop-filter:blur(10px);color:#f7efe4;border:1px solid rgba(255,255,255,.12);opacity:0;transform:translateY(8px);transition:.3s var(--ease)}
+    .hotspot:hover .hotspot-card{opacity:1;transform:translateY(0)}
+    .hotspot-card p{font-size:13px;line-height:1.5;color:rgba(247,239,228,.82)}
+
+    .process-step{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5rem}
+    .process-icon{width:60px;height:60px;border-radius:50%;background:var(--tea);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff}
+    .process-arrow{position:absolute;top:30px;right:-20px;font-size:1.5rem;color:var(--gold)}
+
+    /* ===========================================
+       ANIMATIONS
+       =========================================== */
+    .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--delay,0s)}
+    .reveal-left{opacity:0;transform:translateX(-32px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--delay,0s)}
+    .reveal-right{opacity:0;transform:translateX(32px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--delay,0s)}
+    .reveal-scale{opacity:0;transform:scale(.94);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--delay,0s)}
+    .slide.visible .reveal,.slide.visible .reveal-left,.slide.visible .reveal-right,.slide.visible .reveal-scale{opacity:1;transform:none}
+
+    .footline{display:flex;justify-content:space-between;gap:1rem;align-items:flex-end}
+    .page-no{font-family:"Bodoni Moda",serif;font-size:clamp(2.2rem,4vw,3.4rem);line-height:1;color:rgba(255,255,255,.14)}
+    .theme-paper .page-no{color:rgba(110,84,63,.16)}
+
+    @keyframes pulse{50%{transform:scale(1.15);opacity:.85}}
+    @keyframes float{50%{transform:translateY(18px) scale(1.04)}}
+
+    /* ===========================================
+       RESPONSIVE
+       =========================================== */
+    @media (max-width: 1120px){
+      .hero-grid,.two-col,.gallery-grid{grid-template-columns:1fr}
+      .three-col,.four-col,.timeline,.delivery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .credit-grid{grid-template-columns:1fr}
+      .metric-row{grid-template-columns:1fr 1fr 1fr}
+      .hero-grid > .image-card,.two-col > .image-card{order:-1}
+    }
+    @media (max-width: 760px){
+      .hud{flex-direction:column;align-items:flex-start}
+      .nav{display:none}
+      .three-col,.four-col,.timeline,.delivery-grid,.metric-row{grid-template-columns:1fr}
+      .slide::before{inset:8px}
+      .stacked{min-height:460px}
+      .hotspot-stage img{height:280px}
+      .hotspot-card{max-width:180px}
+    }
+    @media (prefers-reduced-motion: reduce){
+      html{scroll-behavior:auto}
+      *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.15s !important}
+    }
+  </style>
+</head>
+<body>
+  <!-- Progress Bar -->
+  <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+  
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-pill" id="hudTitle" contenteditable="true" data-edit="title">茶之道 · HTML 路演</div>
+    <div class="hud-info"><span id="slideCounter">01 / 18</span><span>空格 / ↑↓ / 点击右侧导航</span></div>
+  </div>
+  
+  <!-- Edit Toggle -->
+  <div class="edit-hotzone" id="editHotzone"></div>
+  <button class="edit-toggle" id="editToggle" title="编辑模式 (E)">✏️ 编辑</button>
+  <div class="save-indicator" id="saveIndicator">✓ 已自动保存</div>
+  
+  <!-- Navigation -->
+  <nav class="nav" id="navDots" aria-label="sections"></nav>
+
+  <main>
+    <!-- ===========================================
+         SLIDE 1: 封面
+         =========================================== -->
+    <section class="slide theme-hero" id="s1" data-label="封面">
+      <div class="slide-content">
+        <div class="floater a"></div><div class="floater b"></div><div class="floater c"></div>
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow reveal" style="--delay:.04s">Chinese Tea Culture · Web-native Deck</div>
+            <div class="calligraphy reveal" style="--delay:.08s">一叶一世界，一茶一人生</div>
+            <h1 class="hero-title reveal" style="--delay:.12s" contenteditable="true" data-edit="title">茶之道：<br>从一片叶子<br>到一种生活</h1>
+            <p class="lede reveal" style="--delay:.18s;max-width:40em" contenteditable="true" data-edit="desc">这不是一份普通的茶文化介绍，而是一份可交互的 HTML 路演页：它能展示茶道历史、切换茶类说明、呈现冲泡技艺、保留文化脉络，并在浏览器中直接作为数字成果继续生长。</p>
+            <div class="capsule-row reveal" style="--delay:.22s">
+              <span class="capsule" contenteditable="true" data-edit="tag1">18 页深度</span>
+              <span class="capsule" contenteditable="true" data-edit="tag2">六大茶类</span>
+              <span class="capsule" contenteditable="true" data-edit="tag3">冲泡技艺</span>
+              <span class="capsule" contenteditable="true" data-edit="tag4">茶道精神</span>
+            </div>
+          </div>
+          <div class="panel reveal-scale" style="--delay:.18s;padding:1.1rem;align-self:end;max-width:430px;justify-self:end;background:rgba(255,250,245,.12);border-color:rgba(255,255,255,.12)">
+            <div class="eyebrow" style="color:#e6c89a">文化导引</div>
+            <div class="big-calligraphy" style="margin-top:.6rem" contenteditable="true" data-edit="quote1">品茶悟道</div>
+            <p class="body" style="margin-top:.6rem;color:rgba(245,237,229,.82)" contenteditable="true" data-edit="desc2">以绿茶、红茶、乌龙茶、白茶、黄茶、黑茶为线索，从起源、工艺、品鉴到茶道精神，重构一条"可讲、可品、可体验"的中国茶文化叙事。</p>
+          </div>
+        </div>
+        <div class="footline reveal" style="--delay:.3s">
+          <p class="tiny">建议联网打开，以加载在线图像与字体。</p>
+          <div class="page-no">01</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 2: 为什么值得做
+         =========================================== -->
+    <section class="slide theme-paper" id="s2" data-label="为什么值得做">
+      <div class="slide-content">
+        <div class="eyebrow reveal">Why Tea Culture</div>
+        <h2 class="section-title reveal" style="--delay:.08s" contenteditable="true" data-edit="title">为什么茶文化，值得用一份更"像作品"的 HTML 来讲？</h2>
+        <div class="three-col" style="margin-top:.2rem">
+          <article class="card reveal" style="--delay:.12s">
+            <h3 contenteditable="true" data-edit="card1-title">它不是静态知识</h3>
+            <p contenteditable="true" data-edit="card1-desc">茶是由产地、工艺、冲泡、器具、环境共同构成的系统；如果只给一张图，很难把香气层次、口感变化和品茗意境真正讲清。</p>
+          </article>
+          <article class="card reveal" style="--delay:.18s">
+            <h3 contenteditable="true" data-edit="card2-title">它需要感官层</h3>
+            <p contenteditable="true" data-edit="card2-desc">茶文化不是"看着古"，而是要把历史、工艺、品鉴步骤与精神内涵一层层交代出来。HTML 更适合做图文叠层和细节展开。</p>
+          </article>
+          <article class="card reveal" style="--delay:.24s">
+            <h3 contenteditable="true" data-edit="card3-title">它天然适合沉浸</h3>
+            <p contenteditable="true" data-edit="card3-desc">茶主题有强烈的气质需求：纸感、留白、慢节奏、意境美。浏览器原生的动效与交互，会比模板式翻页更像一次"茶道体验"。</p>
+          </article>
+        </div>
+        <div class="metric-row reveal" style="--delay:.28s">
+          <div class="metric"><strong contenteditable="true" data-edit="metric1-num">6 大</strong><span contenteditable="true" data-edit="metric1-text">茶类体系</span></div>
+          <div class="metric"><strong contenteditable="true" data-edit="metric2-num">4 千</strong><span contenteditable="true" data-edit="metric2-text">年历史传承</span></div>
+          <div class="metric"><strong contenteditable="true" data-edit="metric3-num">1 份</strong><span contenteditable="true" data-edit="metric3-text">HTML 成果可继续扩展</span></div>
+        </div>
+        <div class="footline"><p class="tiny">这一页回答"为什么不是普通课件"。</p><div class="page-no">02</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 3: 研究框架
+         =========================================== -->
+    <section class="slide theme-paper" id="s3" data-label="研究框架">
+      <div class="slide-content">
+        <div class="two-col">
+          <div>
+            <div class="eyebrow reveal">Research Framework</div>
+            <h2 class="section-title reveal" style="--delay:.08s" contenteditable="true" data-edit="title">一条适合茶文化路演的主线：先识茶，再懂艺，后悟道。</h2>
+            <p class="body reveal" style="--delay:.14s;max-width:40em" contenteditable="true" data-edit="desc">这份 HTML 采用"历史—分类—工艺—品鉴—精神"的叙事方式：既保留文化性，又保留体验感。你可以把它当作汇报页，也可以把它当作网页版茶道体验。</p>
+            <div class="capsule-row reveal" style="--delay:.2s">
+              <span class="capsule" contenteditable="true" data-edit="tag1">历史溯源</span>
+              <span class="capsule" contenteditable="true" data-edit="tag2">茶类辨识</span>
+              <span class="capsule" contenteditable="true" data-edit="tag3">冲泡技艺</span>
+              <span class="capsule" contenteditable="true" data-edit="tag4">茶道精神</span>
+            </div>
+          </div>
+          <div class="panel reveal-scale" style="--delay:.18s">
+            <div class="timeline">
+              <div class="timeline-item">
+                <div class="timeline-year" contenteditable="true" data-edit="step1-num">I</div>
+                <h3 contenteditable="true" data-edit="step1-title">识茶</h3>
+                <p contenteditable="true" data-edit="step1-desc">从神农尝百草到陆羽《茶经》，了解茶的起源与演变。</p>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-year" contenteditable="true" data-edit="step2-num">II</div>
+                <h3 contenteditable="true" data-edit="step2-title">辨类</h3>
+                <p contenteditable="true" data-edit="step2-desc">绿、红、乌龙、白、黄、黑，六大茶类的特点与代表。</p>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-year" contenteditable="true" data-edit="step3-num">III</div>
+                <h3 contenteditable="true" data-edit="step3-title">习艺</h3>
+                <p contenteditable="true" data-edit="step3-desc">水温、时间、器具，掌握冲泡一杯好茶的技艺。</p>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-year" contenteditable="true" data-edit="step4-num">IV</div>
+                <h3 contenteditable="true" data-edit="step4-title">悟道</h3>
+                <p contenteditable="true" data-edit="step4-desc">和敬清寂，在品茶中体会东方生活美学与精神境界。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="footline"><p class="tiny">研究框架越清楚，后面的内容就越有力量。</p><div class="page-no">03</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 4: 历史时间轴
+         =========================================== -->
+    <section class="slide theme-ink" id="s4" data-label="历史时间轴">
+      <div class="slide-content">
+        <div class="eyebrow reveal">History Timeline</div>
+        <h2 class="section-title reveal" style="--delay:.08s;max-width:18ch" contenteditable="true" data-edit="title">用五个关键节点，把中国茶文化的时间脉络排成一条可讲述的轴线。</h2>
+        <div class="timeline" style="margin-top:.4rem">
+          <div class="timeline-item reveal" style="--delay:.12s">
+            <div class="timeline-year" contenteditable="true" data-edit="year1">2737 BC</div>
+            <h3 contenteditable="true" data-edit="era1">神农时代</h3>
+            <p contenteditable="true" data-edit="desc1">传说神农尝百草，日遇七十二毒，得茶而解之。茶最初作为药用植物被发现。</p>
+          </div>
+          <div class="timeline-item reveal" style="--delay:.18s">
+            <div class="timeline-year" contenteditable="true" data-edit="year2">唐代</div>
+            <h3 contenteditable="true" data-edit="era2">陆羽《茶经》</h3>
+            <p contenteditable="true" data-edit="desc2">公元 760 年，陆羽著《茶经》，系统总结茶的起源、采制、器具与品饮，茶道由此确立。</p>
+          </div>
+          <div class="timeline-item reveal" style="--delay:.24s">
+            <div class="timeline-year" contenteditable="true" data-edit="year3">宋代</div>
+            <h3 contenteditable="true" data-edit="era3">点茶盛行</h3>
+            <p contenteditable="true" data-edit="desc3">点茶法兴起，斗茶成风，茶文化进入精致化阶段，影响日本茶道形成。</p>
+          </div>
+          <div class="timeline-item reveal" style="--delay:.30s">
+            <div class="timeline-year" contenteditable="true" data-edit="year4">明清</div>
+            <h3 contenteditable="true" data-edit="era4">散茶冲泡</h3>
+            <p contenteditable="true" data-edit="desc4">废团茶兴散茶，冲泡法取代点茶，六大茶类工艺趋于成熟，茶文化走向民间。</p>
+          </div>
+        </div>
+        <div class="quote reveal" style="--delay:.34s" contenteditable="true" data-edit="quote">如果说唐代茶道确立了"品"的规范，那么宋代点茶则将这种规范升华为一种精致的生活艺术。</div>
+        <div class="footline"><p class="tiny">这一页是整场路演的时间轴骨架。</p><div class="page-no">04</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 5: 绿茶
+         =========================================== -->
+    <section class="slide theme-paper" id="s5" data-label="绿茶">
+      <div class="slide-content">
+        <div class="two-col">
+          <article class="image-card reveal-scale">
+            <img src="https://images.unsplash.com/photo-1627435601361-ec25f5b1d0e5?w=800" alt="绿茶">
+            <p class="caption" contenteditable="true" data-edit="caption">绿茶清汤绿叶，讲究鲜嫩。<span class="source">Unsplash</span></p>
+          </article>
+          <div>
+            <div class="eyebrow reveal">Tea Category 01</div>
+            <h2 class="section-title reveal" style="--delay:.08s" contenteditable="true" data-edit="title">绿茶：不发酵，保本色，品的是春天的鲜嫩。</h2>
+            <p class="body reveal" style="--delay:.14s" contenteditable="true" data-edit="desc">绿茶是中国产量最大的茶类，属于不发酵茶。采摘后经过杀青、揉捻、干燥等工序，保留了鲜叶的天然物质，汤色清澈，滋味鲜爽。</p>
+            <div class="three-col" style="margin-top:.6rem">
+              <div class="card reveal" style="--delay:.18s">
+                <h3 contenteditable="true" data-edit="feature1-title">工艺特点</h3>
+                <p contenteditable="true" data-edit="feature1-desc">杀青是关键，高温阻止酶活性，保持绿叶绿汤。</p>
+              </div>
+              <div class="card reveal" style="--delay:.24s">
+                <h3 contenteditable="true" data-edit="feature2-title">代表名茶</h3>
+                <p contenteditable="true" data-edit="feature2-desc">龙井、碧螺春、毛峰、猴魁、信阳毛尖。</p>
+              </div>
+              <div class="card reveal" style="--delay:.30s">
+                <h3 contenteditable="true" data-edit="feature3-title">冲泡要点</h3>
+                <p contenteditable="true" data-edit="feature3-desc">水温 80-85℃，玻璃杯或白瓷盖碗，忌闷泡。</p>
+              </div>
+            </div>
+            <p class="tiny" style="margin-top:.65rem" contenteditable="true" data-edit="tip">品鉴要点：观色翠绿、闻香清高、品味鲜爽、看叶底嫩绿匀整。</p>
+          </div>
+        </div>
+        <div class="footline"><p class="tiny">绿茶是入门首选，也是春茶季的焦点。</p><div class="page-no">05</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 6: 红茶
+         =========================================== -->
+    <section class="slide theme-paper" id="s6" data-label="红茶">
+      <div class="slide-content">
+        <div class="two-col">
+          <div>
+            <div class="eyebrow reveal">Tea Category 02</div>
+            <h2 class="section-title reveal" style="--delay:.08s" contenteditable="true" data-edit="title">红茶：全发酵，转温和，品的是醇厚的甘甜。</h2>
+            <p class="body reveal" style="--delay:.14s" contenteditable="true" data-edit="desc">红茶是全发酵茶，经过萎凋、揉捻、发酵、干燥等工序，茶多酚氧化生成茶黄素和茶红素，形成红汤红叶的品质特征，滋味醇厚甘甜。</p>
+            <div class="metric-row" style="margin-top:.55rem">
+              <div class="metric reveal" style="--delay:.18s">
+                <strong contenteditable="true" data-edit="metric1">100%</strong>
+                <span contenteditable="true" data-edit="metric1-text">发酵程度</span>
+              </div>
+              <div class="metric reveal" style="--delay:.24s">
+                <strong contenteditable="true" data-edit="metric2">世界</strong>
+                <span contenteditable="true" data-edit="metric2-text">消费量最大茶类</span>
+              </div>
+              <div class="metric reveal" style="--delay:.30s">
+                <strong contenteditable="true" data-edit="metric3">90-95℃</strong>
+                <span contenteditable="true" data-edit="metric3-text">适宜冲泡水温</span>
+              </div>
+            </div>
+            <div class="quote reveal" style="--delay:.34s;margin-top:.65rem" contenteditable="true" data-edit="quote">红茶如一位温润的长者，不张扬却包容，是下午茶时光的最佳伴侣。</div>
+          </div>
+          <article class="image-card reveal-scale">
+            <img src="https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=800" alt="红茶">
+            <p class="caption" contenteditable="true" data-edit="caption">红茶红汤红叶，滋味醇厚。<span class="source">Unsplash</span></p>
+          </article>
+        </div>
+        <div class="footline"><p class="tiny">代表：祁门红茶、滇红、正山小种、金骏眉。</p><div class="page-no">06</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 7: 乌龙茶
+         =========================================== -->
+    <section class="slide theme-dark" id="s7" data-label="乌龙茶">
+      <div class="slide-content">
+        <div class="two-col">
+          <article class="image-card tall reveal-scale">
+            <img src="https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=800" alt="乌龙茶">
+            <p class="caption" contenteditable="true" data-edit="caption">乌龙茶半发酵，香气馥郁。<span class="source">Unsplash</span></p>
+          </article>
+          <div>
+            <div class="eyebrow reveal">Tea Category 03</div>
+            <h2 class="section-title reveal" style="--delay:.08s;max-width:14ch" contenteditable="true" data-edit="title">乌龙茶：半发酵，工艺精，品的是香气的层次。</h2>
+            <p class="body reveal" style="--delay:.14s" contenteditable="true" data-edit="desc">乌龙茶介于绿茶与红茶之间，属于半发酵茶。制作工艺最为复杂，包括晒青、凉青、摇青、杀青、揉捻、烘焙等，形成独特的"绿叶红镶边"特征。</p>
+            <div class="three-col" style="margin-top:.6rem">
+              <div class="card reveal" style="--delay:.18s">
+                <h3 contenteditable="true" data-edit="feature1-title">发酵度</h3>
+                <p contenteditable="true" data-edit="feature1-desc">从轻发酵（20%）到重发酵（70%），风味跨度大。</p>
+              </div>
+              <div class="card reveal" style="--delay:.24s">
+                <h3 contenteditable="true" data-edit="feature2-title">代表茶</h3>
+                <p contenteditable="true" data-edit="feature2-desc">铁观音、大红袍、冻顶乌龙、凤凰单丛。</p>
+              </div>
+              <div class="card reveal" style="--delay:.30s">
+                <h3 contenteditable="true" data-edit="feature3-title">冲泡</h3>
+                <p contenteditable="true" data-edit="feature3-desc">功夫茶泡法，沸水高冲，讲究"关公巡城、韩信点兵"。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="footline"><p class="tiny">乌龙茶是茶艺表演的常客，也是功夫茶的核心。</p><div class="page-no">07</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 8: 白茶黄茶黑茶
+         =========================================== -->
+    <section class="slide theme-paper" id="s8" data-label="其他茶类">
+      <div class="slide-content">
+        <div class="eyebrow reveal">Tea Category 04-06</div>
+        <h2 class="section-title reveal" style="--delay:.08s" contenteditable="true" data-edit="title">白茶、黄茶、黑茶：小众却各有风骨。</h2>
+        <div class="three-col" style="margin-top:.2rem">
+          <article class="card reveal" style="--delay:.12s">
+            <h3 contenteditable="true" data-edit="tea1-title">白茶 · 微发酵</h3>
+            <p contenteditable="true" data-edit="tea1-desc">工艺最简单，不炒不揉，自然萎凋干燥。代表：白毫银针、白牡丹、寿眉。特点：毫香显露，滋味清淡回甘，越陈越香。</p>
+          </article>
+          <article class="card reveal" style="--delay:.18s">
+            <h3 contenteditable="true" data-edit="tea2-title">黄茶 · 轻发酵</h3>
+            <p contenteditable="true" data-edit="tea2-desc">独特"闷黄"工艺，形成黄汤黄叶。代表：君山银针、蒙顶黄芽。特点：工艺复杂产量少，口感醇和，带有熟板栗香。</p>
+          </article>
+          <article class="card reveal" style="--delay:.24s">
+            <h3 contenteditable="true" data-edit="tea3-title">黑茶 · 后发酵</h3>
+            <p contenteditable="true" data-edit="tea3-desc">渥堆发酵，微生物参与转化。代表：普洱熟茶、安化黑茶、六堡茶。特点：汤色红浓，滋味醇厚，可长期存放转化。</p>
+          </article>
+        </div>
+        <div class="quote reveal" style="--delay:.28s;margin-top:.5rem" contenteditable="true" data-edit="quote">六大茶类如同六首不同的诗，各有韵脚，各有意境，却都源自同一片神奇的东方树叶。</div>
+        <div class="footline"><p class="tiny">这三类茶虽小众，却各有忠实拥趸。</p><div class="page-no">08</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 9: 冲泡技艺
+         =========================================== -->
+    <section class="slide theme-paper" id="s9" data-label="冲泡技艺">
+      <div class="slide-content">
+        <div class="two-col">
+          <div class="tab-shell">
+            <div class="eyebrow reveal">Brewing Techniques</div>
+            <h2 class="section-title reveal" style="--delay:.08s" contenteditable="true" data-edit="title">冲泡一杯好茶：水温、时间、器具，缺一不可。</h2>
+            <div class="tab-row reveal" style="--delay:.14s" id="brewTabs">
+              <button class="tab-btn active" data-tab="green">绿茶</button>
+              <button class="tab-btn" data-tab="black">红茶</button>
+              <button class="tab-btn" data-tab="oolong">乌龙</button>
+              <button class="tab-btn" data-tab="puer">普洱</button>
+            </div>
+            <div class="tab-panel reveal" style="--delay:.18s" id="brewPanel">
+              <h3 contenteditable="true" data-edit="brew-title">绿茶冲泡要点</h3>
+              <ul>
+                <li contenteditable="true" data-edit="brew-item1">水温：80-85℃，过高会破坏鲜爽口感</li>
+                <li contenteditable="true" data-edit="brew-item2">器具：玻璃杯或白瓷盖碗，便于观赏</li>
+                <li contenteditable="true" data-edit="brew-item3">时间：2-3分钟，忌长时间闷泡</li>
+                <li contenteditable="true" data-edit="brew-item4">茶水比：1:50，约3克茶配150ml水</li>
+              </ul>
+            </div>
+          </div>
+          <article class="image-card small reveal-scale" style="align-self:start">
+            <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=800" alt="茶具" style="object-fit:cover;background:#f5eee4">
+            <p class="caption" contenteditable="true" data-edit="caption">茶具选择影响茶汤表现。<span class="source">Unsplash</span></p>
+          </article>
+        </div>
+        <div class="footline"><p class="tiny">这页用按钮切换说明，展示 HTML 的交互能力。</p><div class="page-no">09</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 10: 茶具
+         =========================================== -->
+    <section class="slide theme-paper" id="s10" data-label="茶具">
+      <div class="slide-content">
+        <div class="two-col">
+          <div>
+            <div class="eyebrow reveal">Tea Ware</div>
+            <h2 class="section-title reveal" style="--delay:.08s" contenteditable="true" data-edit="title">器为茶之父：从盖碗到紫砂壶，器具即意境。</h2>
+            <p class="body reveal" style="--delay:.14s" contenteditable="true" data-edit="desc">茶具不仅是冲泡工具，更是茶文化的载体。不同材质、形制的茶具，会影响茶汤的香气、滋味与视觉呈现。</p>
+            <div class="tab-row reveal" style="--delay:.2s" id="wareTabs">
+              <button class="tab-btn active" data-view="gaiwan">盖碗</button>
+              <button class="tab-btn" data-view="zisha">紫砂壶</button>
+              <button class="tab-btn" data-view="glass">玻璃杯</button>
+            </div>
+          </div>
+          <div class="switch-card">
+            <div class="switch-view active" id="view-gaiwan">
+              <div class="method-card">
+                <h3 contenteditable="true" data-edit="ware1-title">盖碗 · 万能器具</h3>
+                <p contenteditable="true" data-edit="ware1-desc">白瓷盖碗不吸香、不夺味，适合品鉴各类茶的真味。三才碗（盖、碗、托）寓意天地人和，是功夫茶的核心器具。</p>
+              </div>
+            </div>
+            <div class="switch-view" id="view-zisha">
+              <div class="method-card">
+                <h3 contenteditable="true" data-edit="ware2-title">紫砂壶 · 越用越润</h3>
+                <p contenteditable="true" data-edit="ware2-desc">宜兴紫砂泥双重气孔结构，透气不透水，能吸附茶香。一壶侍一茶，久用后即使空壶也有茶香，是茶人的珍藏。</p>
+              </div>
+            </div>
+            <div class="switch-view" id="view-glass">
+              <div class="method-card">
+                <h3 contenteditable="true" data-edit="ware3-title">玻璃杯 · 观赏之美</h3>
+                <p contenteditable="true" data-edit="ware3-desc">透明玻璃杯最适合冲泡绿茶，可以欣赏茶叶在水中舒展、沉浮的"茶舞"，是视觉与味觉的双重享受。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="footline"><p class="tiny">茶具选择体现品茶者的审美与追求。</p><div class="page-no">10</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 11: 品茗笔记
+         =========================================== -->
+    <section class="slide theme-paper" id="s11" data-label="品茗笔记">
+      <div class="slide-content">
+        <div class="two-col">
+          <div class="notebook reveal-scale">
+            <div class="eyebrow" style="color:var(--red)">Tasting Notes</div>
+            <h2 class="section-title" style="font-size:clamp(1.5rem,2.4vw,2.4rem);margin-top:.55rem;max-width:12ch" contenteditable="true" data-edit="title">品茗不是"喝"，而是一场感官的修行。</h2>
+            <ul class="checklist" style="margin-top:.8rem">
+              <li contenteditable="true" data-edit="item1">观色：看汤色清澈度、亮度与色泽，判断茶叶品质与工艺。</li>
+              <li contenteditable="true" data-edit="item2">闻香：热闻、温闻、冷闻，感受香气的类型、浓度与持久度。</li>
+              <li contenteditable="true" data-edit="item3">品味：小口慢饮，让茶汤在口腔中流转，体会滋味层次与回甘。</li>
+              <li contenteditable="true" data-edit="item4">看叶底：冲泡后的茶叶，能看出原料等级与工艺水平。</li>
+            </ul>
+          </div>
+          <div class="three-col">
+            <div class="card reveal" style="--delay:.14s">
+              <h3 contenteditable="true" data-edit="aspect1-title">形</h3>
+              <p contenteditable="true" data-edit="aspect1-desc">干茶外形、整碎、色泽。</p>
+            </div>
+            <div class="card reveal" style="--delay:.20s">
+              <h3 contenteditable="true" data-edit="aspect2-title">香</h3>
+              <p contenteditable="true" data-edit="aspect2-desc">花香、果香、蜜香、陈香。</p>
+            </div>
+            <div class="card reveal" style="--delay:.26s">
+              <h3 contenteditable="true" data-edit="aspect3-title">色</h3>
+              <p contenteditable="true" data-edit="aspect3-desc">汤色清澈、明亮、持久。</p>
+            </div>
+            <div class="card reveal" style="--delay:.32s">
+              <h3 contenteditable="true" data-edit="aspect4-title">味</h3>
+              <p contenteditable="true" data-edit="aspect4-desc">鲜爽、醇厚、甘甜、回甘。</p>
+            </div>
+            <div class="card reveal" style="--delay:.38s">
+              <h3 contenteditable="true" data-edit="aspect5-title">韵</h3>
+              <p contenteditable="true" data-edit="aspect5-desc">岩韵、观音韵、山野气韵。</p>
+            </div>
+            <div class="card reveal" style="--delay:.44s">
+              <h3 contenteditable="true" data-edit="aspect6-title">底</h3>
+              <p contenteditable="true" data-edit="aspect6-desc">叶底嫩度、活性、匀整。</p>
+            </div>
+          </div>
+        </div>
+        <div class="footline"><p class="tiny">这页更像品茶者的工作台，而不是简单的喝茶指南。</p><div class="page-no">11</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 12: 茶道精神
+         =========================================== -->
+    <section class="slide theme-tea" id="s12" data-label="茶道精神">
+      <div class="slide-content">
+        <div class="eyebrow reveal">Tea Spirit</div>
+        <h2 class="section-title reveal" style="--delay:.08s;max-width:14ch" contenteditable="true" data-edit="title">茶道精神：和、敬、清、寂，东方生活美学的核心。</h2>
+        <div class="four-col" style="margin-top:.35rem">
+          <div class="card reveal" style="--delay:.12s">
+            <h3 contenteditable="true" data-edit="spirit1-title">和</h3>
+            <p contenteditable="true" data-edit="spirit1-desc">人与自然之和，人与人之和，内心之和。茶室中不分贵贱，以茶会友，平等相待。</p>
+          </div>
+          <div class="card reveal" style="--delay:.18s">
+            <h3 contenteditable="true" data-edit="spirit2-title">敬</h3>
+            <p contenteditable="true" data-edit="spirit2-desc">敬天敬地敬人敬茶。每一个动作都怀着恭敬之心，对自然馈赠的感恩。</p>
+          </div>
+          <div class="card reveal" style="--delay:.24s">
+            <h3 contenteditable="true" data-edit="spirit3-title">清</h3>
+            <p contenteditable="true" data-edit="spirit3-desc">环境清、器具清、心境清。在清净中洗去尘嚣，回归本真。</p>
+          </div>
+          <div class="card reveal" style="--delay:.30s">
+            <h3 contenteditable="true" data-edit="spirit4-title">寂</h3>
+            <p contenteditable="true" data-edit="spirit4-desc">静寂、孤寂、禅寂。在独处与静默中，听见内心的声音，体悟生命的本质。</p>
+          </div>
+        </div>
+        <div class="metric-row reveal" style="--delay:.34s">
+          <div class="metric"><strong contenteditable="true" data-edit="metric1-title">一期一会</strong><span contenteditable="true" data-edit="metric1-desc">每一次茶会都是独一无二的相遇</span></div>
+          <div class="metric"><strong contenteditable="true" data-edit="metric2-title">独坐观念</strong><span contenteditable="true" data-edit="metric2-desc">独自品茶时观照内心</span></div>
+          <div class="metric"><strong contenteditable="true" data-edit="metric3-title">茶禅一味</strong><span contenteditable="true" data-edit="metric3-desc">茶道与禅修的深度融合</span></div>
+        </div>
+        <div class="footline"><p class="tiny">这一页是茶文化的灵魂所在。</p><div class="page-no">12</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 13: 茶与健康
+         =========================================== -->
+    <section class="slide theme-paper" id="s13" data-label="茶与健康">
+      <div class="slide-content">
+        <div class="two-col">
+          <div>
+            <div class="eyebrow reveal">Tea & Health</div>
+            <h2 class="section-title reveal" style="--delay:.08s" contenteditable="true" data-edit="title">茶与健康：一杯茶中的养生智慧。</h2>
+            <p class="body reveal" style="--delay:.14s;max-width:42em" contenteditable="true" data-edit="desc">茶叶中含有茶多酚、咖啡碱、氨基酸、维生素等多种有益成分，不同茶类因发酵程度不同，功效各有侧重。科学饮茶，是东方养生智慧的重要组成部分。</p>
+          </div>
+          <div class="three-col reveal-scale" style="--delay:.18s;grid-template-columns:repeat(2,minmax(0,1fr))">
+            <div class="card">
+              <h3 contenteditable="true" data-edit="health1-title">绿茶</h3>
+              <p contenteditable="true" data-edit="health1-desc">富含儿茶素，抗氧化、提神醒脑，适合春夏饮用。</p>
+            </div>
+            <div class="card">
+              <h3 contenteditable="true" data-edit="health2-title">红茶</h3>
+              <p contenteditable="true" data-edit="health2-desc">茶黄素丰富，暖胃护心，适合秋冬及体寒者。</p>
+            </div>
+            <div class="card">
+              <h3 contenteditable="true" data-edit="health3-title">乌龙</h3>
+              <p contenteditable="true" data-edit="health3-desc">促进代谢、助消化，被称为"减肥茶"。</p>
+            </div>
+            <div class="card">
+              <h3 contenteditable="true" data-edit="health4-title">普洱</h3>
+              <p contenteditable="true" data-edit="health4-desc">降脂养胃、越陈越香，适合餐后饮用。</p>
+            </div>
+          </div>
+        </div>
+        <div class="quote reveal" style="--delay:.28s" contenteditable="true" data-edit="quote">神农尝百草，日遇七十二毒，得茶而解之。——《神农本草经》</div>
+        <div class="footline"><p class="tiny">科学饮茶，因人而异，因时而异。</p><div class="page-no">13</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 14: 茶空间
+         =========================================== -->
+    <section class="slide theme-paper" id="s14" data-label="茶空间">
+      <div class="slide-content">
+        <div class="two-col">
+          <div>
+            <div class="eyebrow reveal">Tea Space</div>
+            <h2 class="section-title reveal" style="--delay:.08s" contenteditable="true" data-edit="title">茶空间：从茶室到茶席，营造品茗的意境。</h2>
+            <p class="body reveal" style="--delay:.14s" contenteditable="true" data-edit="desc">茶空间不仅是喝茶的地方，更是精神栖居的场所。无论是专门的茶室，还是临时的茶席，都讲究"简、净、雅"，让人在有限空间中感受无限意境。</p>
+            <div class="capsule-row reveal" style="--delay:.20s">
+              <span class="capsule" contenteditable="true" data-edit="tag1">简</span>
+              <span class="capsule" contenteditable="true" data-edit="tag2">净</span>
+              <span class="capsule" contenteditable="true" data-edit="tag3">雅</span>
+              <span class="capsule" contenteditable="true" data-edit="tag4">寂</span>
+            </div>
+          </div>
+          <div class="stacked reveal-scale" style="--delay:.18s">
+            <div class="layer">
+              <h3 contenteditable="true" data-edit="space1-title">茶室</h3>
+              <p contenteditable="true" data-edit="space1-desc">独立空间，挂画、插花、焚香、点茶，四艺合一。</p>
+            </div>
+            <div class="layer">
+              <h3 contenteditable="true" data-edit="space2-title">茶席</h3>
+              <p contenteditable="true" data-edit="space2-desc">一方桌布、几件器具，随时随地营造品茗氛围。</p>
+            </div>
+            <div class="layer">
+              <h3 contenteditable="true" data-edit="space3-title">自然</h3>
+              <p contenteditable="true" data-edit="space3-desc">松下、溪边、月下，与自然共饮，天人合一。</p>
+            </div>
+          </div>
+        </div>
+        <div class="footline"><p class="tiny">茶空间是内心世界的投射。</p><div class="page-no">14</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 15: 茶与当代生活
+         =========================================== -->
+    <section class="slide theme-ink" id="s15" data-label="当代生活">
+      <div class="slide-content">
+        <div class="gallery-grid">
+          <article class="image-card reveal-scale">
+            <img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=800" alt="当代茶饮">
+            <p class="caption" contenteditable="true" data-edit="caption">传统与现代的融合。<span class="source">Unsplash</span></p>
+          </article>
+          <div>
+            <div class="eyebrow reveal">Tea in Modern Life</div>
+            <h2 class="section-title reveal" style="--delay:.08s" contenteditable="true" data-edit="title">茶与当代生活：传统不是守旧，而是流动的活态。</h2>
+            <p class="body reveal" style="--delay:.14s" contenteditable="true" data-edit="desc">从传统功夫茶到新中式茶饮，从茶室雅集到办公室茶包，茶文化在当代以多元形态延续。重要的是那份"慢下来"的心境，而非形式本身。</p>
+            <div class="three-col" style="margin-top:.6rem;grid-template-columns:1fr">
+              <div class="card reveal" style="--delay:.18s">
+                <h3 contenteditable="true" data-edit="modern1-title">新茶饮</h3>
+                <p contenteditable="true" data-edit="modern1-desc">奶茶、果茶、冷泡茶，让年轻人以新方式接触茶。</p>
+              </div>
+              <div class="card reveal" style="--delay:.24s">
+                <h3 contenteditable="true" data-edit="modern2-title">茶美学</h3>
+                <p contenteditable="true" data-edit="modern2-desc">茶器、茶服、茶空间设计，成为生活美学的重要组成。</p>
+              </div>
+              <div class="card reveal" style="--delay:.30s">
+                <h3 contenteditable="true" data-edit="modern3-title">茶疗愈</h3>
+                <p contenteditable="true" data-edit="modern3-desc">正念饮茶、茶道冥想，在快节奏中寻找内心宁静。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="footline"><p class="tiny">传统茶文化的当代表达。</p><div class="page-no">15</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 16: HTML 优势
+         =========================================== -->
+    <section class="slide theme-paper" id="s16" data-label="HTML 优势">
+      <div class="slide-content">
+        <div class="eyebrow reveal">Why HTML Works Better Here</div>
+        <h2 class="section-title reveal" style="--delay:.08s;max-width:15ch" contenteditable="true" data-edit="title">茶文化特别适合 HTML：因为它需要图层、切换、注释与慢节奏体验。</h2>
+        <div class="hotspot-stage reveal-scale" style="--delay:.16s;margin-top:.25rem">
+          <img src="https://images.unsplash.com/photo-1563822249548-9a72b6353cd1?w=800" alt="茶艺">
+          <div class="hotspot" style="left:18%; top:40%">
+            <span class="hotspot-dot"></span>
+            <div class="hotspot-card">
+              <h3 contenteditable="true" data-edit="hot1-title">手势</h3>
+              <p contenteditable="true" data-edit="hot1-desc">悬停注释：解释茶道手势的礼仪含义。</p>
+            </div>
+          </div>
+          <div class="hotspot" style="left:48%; top:31%">
+            <span class="hotspot-dot"></span>
+            <div class="hotspot-card">
+              <h3 contenteditable="true" data-edit="hot2-title">器具</h3>
+              <p contenteditable="true" data-edit="hot2-desc">HTML 可以把图像与器具说明绑在一起。</p>
+            </div>
+          </div>
+          <div class="hotspot" style="left:69%; top:58%">
+            <span class="hotspot-dot"></span>
+            <div class="hotspot-card">
+              <h3 contenteditable="true" data-edit="hot3-title">氛围</h3>
+              <p contenteditable="true" data-edit="hot3-desc">热点还能解释环境营造与心境的关系。</p>
+            </div>
+          </div>
+        </div>
+        <div class="four-col" style="margin-top:.7rem">
+          <div class="card reveal" style="--delay:.22s">
+            <h3 contenteditable="true" data-edit="adv1-title">热点注释</h3>
+            <p contenteditable="true" data-edit="adv1-desc">鼠标悬停即可解释细节，比 PPT 更自然。</p>
+          </div>
+          <div class="card reveal" style="--delay:.28s">
+            <h3 contenteditable="true" data-edit="adv2-title">茶类切换</h3>
+            <p contenteditable="true" data-edit="adv2-desc">六大茶类可以在同一页切换对比。</p>
+          </div>
+          <div class="card reveal" style="--delay:.34s">
+            <h3 contenteditable="true" data-edit="adv3-title">慢动画</h3>
+            <p contenteditable="true" data-edit="adv3-desc">茶文化需要克制、细腻的过渡。</p>
+          </div>
+          <div class="card reveal" style="--delay:.40s">
+            <h3 contenteditable="true" data-edit="adv4-title">代码复用</h3>
+            <p contenteditable="true" data-edit="adv4-desc">汇报结束后，可长成专题页或线上展板。</p>
+          </div>
+        </div>
+        <div class="footline"><p class="tiny">这一页直接把"HTML 能替代 PPT"的优势落到茶文化场景里。</p><div class="page-no">16</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 17: 路演结构
+         =========================================== -->
+    <section class="slide theme-paper" id="s17" data-label="路演结构">
+      <div class="slide-content">
+        <div class="two-col">
+          <div>
+            <div class="eyebrow reveal">Roadshow Storyboard</div>
+            <h2 class="section-title reveal" style="--delay:.08s" contenteditable="true" data-edit="title">如果把这份茶文化调研拿去路演，最稳的结构是三幕式。</h2>
+            <div class="timeline" style="margin-top:.55rem;grid-template-columns:repeat(3,minmax(0,1fr))">
+              <div class="timeline-item reveal" style="--delay:.14s">
+                <div class="timeline-year" contenteditable="true" data-edit="act1-num">A</div>
+                <h3 contenteditable="true" data-edit="act1-title">先立价值</h3>
+                <p contenteditable="true" data-edit="act1-desc">为什么茶值得品、为什么它是文化的载体。</p>
+              </div>
+              <div class="timeline-item reveal" style="--delay:.20s">
+                <div class="timeline-year" contenteditable="true" data-edit="act2-num">B</div>
+                <h3 contenteditable="true" data-edit="act2-title">再读体系</h3>
+                <p contenteditable="true" data-edit="act2-desc">把茶类、工艺、品鉴讲清，观众才会相信你的专业。</p>
+              </div>
+              <div class="timeline-item reveal" style="--delay:.26s">
+                <div class="timeline-year" contenteditable="true" data-edit="act3-num">C</div>
+                <h3 contenteditable="true" data-edit="act3-title">最后给行动</h3>
+                <p contenteditable="true" data-edit="act3-desc">把茶道精神、当代应用落到可实践的清单。</p>
+              </div>
+            </div>
+          </div>
+          <div class="panel reveal-scale" style="--delay:.22s">
+            <h3 style="font-family:'Noto Serif SC',serif;font-size:1.28rem;margin-bottom:.5rem" contenteditable="true" data-edit="panel-title">一页一件事，观众最容易跟上</h3>
+            <ul class="checklist">
+              <li contenteditable="true" data-edit="panel-item1">前 4 页完成"立题"：历史脉络、文化价值、时间轴线。</li>
+              <li contenteditable="true" data-edit="panel-item2">中间 8 页完成"展开"：六大茶类、冲泡技艺、茶具、品茗。</li>
+              <li contenteditable="true" data-edit="panel-item3">后 6 页完成"升华"：茶道精神、健康、空间、当代应用。</li>
+              <li contenteditable="true" data-edit="panel-item4">每页控制在 3-4 个要点，图文比例 6:4 或 7:3。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footline"><p class="tiny">路演节奏：慢起、稳进、有余韵。</p><div class="page-no">17</div></div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 18: 结尾
+         =========================================== -->
+    <section class="slide theme-hero" id="s18" data-label="结语">
+      <div class="slide-content">
+        <div class="floater a"></div><div class="floater b"></div><div class="floater c"></div>
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow reveal" style="--delay:.04s">Closing</div>
+            <div class="calligraphy reveal" style="--delay:.08s">茶烟轻扬，心境澄明</div>
+            <h1 class="hero-title reveal" style="--delay:.12s" contenteditable="true" data-edit="title">茶，是<br>入口的<br>风景</h1>
+            <p class="lede reveal" style="--delay:.18s;max-width:40em" contenteditable="true" data-edit="desc">从一片树叶到一杯茶汤，从一种工艺到一种精神，茶文化教会我们的，不仅是如何泡好一杯茶，更是如何在繁忙生活中，为自己留一方清净天地。</p>
+            <div class="capsule-row reveal" style="--delay:.22s">
+              <span class="capsule" contenteditable="true" data-edit="tag1">感谢聆听</span>
+              <span class="capsule" contenteditable="true" data-edit="tag2">欢迎交流</span>
+            </div>
+          </div>
+          <div class="panel reveal-scale" style="--delay:.18s;padding:1.1rem;align-self:end;max-width:430px;justify-self:end;background:rgba(255,250,245,.12);border-color:rgba(255,255,255,.12)">
+            <div class="eyebrow" style="color:#e6c89a">参考资料</div>
+            <div class="big-calligraphy" style="margin-top:.6rem;font-size:1.8rem" contenteditable="true" data-edit="ref-title">延伸阅读</div>
+            <ul class="checklist" style="margin-top:.6rem;color:rgba(245,237,229,.82)">
+              <li contenteditable="true" data-edit="ref1">陆羽《茶经》</li>
+              <li contenteditable="true" data-edit="ref2">冈仓天心《茶之书》</li>
+              <li contenteditable="true" data-edit="ref3">赵佶《大观茶论》</li>
+              <li contenteditable="true" data-edit="ref4">许次纾《茶疏》</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footline reveal" style="--delay:.3s">
+          <p class="tiny" contenteditable="true" data-edit="footer">这份 HTML 路演页可继续编辑、扩展与分享。</p>
+          <div class="page-no">18</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ===========================================
+       EDIT MODE FUNCTIONALITY
+       =========================================== */
+    class InlineEditor {
+      constructor() {
+        this.isActive = false;
+        this.editToggle = document.getElementById('editToggle');
+        this.editHotzone = document.getElementById('editHotzone');
+        this.saveIndicator = document.getElementById('saveIndicator');
+        this.hideTimeout = null;
+        
+        this.setupHotzone();
+        this.setupToggle();
+        this.setupKeyboard();
+        this.setupAutoSave();
+      }
+      
+      setupHotzone() {
+        // 悬停显示编辑按钮
+        this.editHotzone.addEventListener('mouseenter', () => {
+          clearTimeout(this.hideTimeout);
+          this.editToggle.classList.add('visible');
+        });
+        
+        this.editHotzone.addEventListener('mouseleave', () => {
+          this.hideTimeout = setTimeout(() => {
+            if (!this.isActive) this.editToggle.classList.remove('visible');
+          }, 400);
+        });
+        
+        this.editToggle.addEventListener('mouseenter', () => {
+          clearTimeout(this.hideTimeout);
+        });
+        
+        this.editToggle.addEventListener('mouseleave', () => {
+          this.hideTimeout = setTimeout(() => {
+            if (!this.isActive) this.editToggle.classList.remove('visible');
+          }, 400);
+        });
+        
+        // 点击热区直接切换
+        this.editHotzone.addEventListener('click', () => this.toggleEditMode());
+      }
+      
+      setupToggle() {
+        this.editToggle.addEventListener('click', () => this.toggleEditMode());
+      }
+      
+      setupKeyboard() {
+        document.addEventListener('keydown', (e) => {
+          if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute('contenteditable')) {
+            this.toggleEditMode();
+          }
+          if (e.key === 'Escape' && this.isActive) {
+            this.toggleEditMode();
+          }
+        });
+      }
+      
+      toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('edit-mode', this.isActive);
+        this.editToggle.textContent = this.isActive ? '✓ 完成' : '✏️ 编辑';
+        this.editToggle.classList.add('visible');
+        
+        // 设置所有可编辑元素
+        const editableElements = document.querySelectorAll('[data-edit]');
+        editableElements.forEach(el => {
+          el.setAttribute('contenteditable', this.isActive);
+        });
+        
+        // 保存状态到 localStorage
+        localStorage.setItem('teaPresentationEditMode', this.isActive);
+      }
+      
+      setupAutoSave() {
+        // 监听内容变化
+        document.addEventListener('input', (e) => {
+          if (e.target.getAttribute('contenteditable') === 'true') {
+            this.showSaveIndicator();
+            this.saveToLocalStorage();
+          }
+        });
+        
+        // 页面加载时恢复内容
+        this.loadFromLocalStorage();
+        
+        // 恢复编辑模式状态
+        const savedMode = localStorage.getItem('teaPresentationEditMode');
+        if (savedMode === 'true') {
+          this.toggleEditMode();
+        }
+      }
+      
+      showSaveIndicator() {
+        this.saveIndicator.classList.add('show');
+        clearTimeout(this.saveTimeout);
+        this.saveTimeout = setTimeout(() => {
+          this.saveIndicator.classList.remove('show');
+        }, 2000);
+      }
+      
+      saveToLocalStorage() {
+        const editableElements = document.querySelectorAll('[data-edit]');
+        const data = {};
+        editableElements.forEach(el => {
+          const key = el.getAttribute('data-edit');
+          data[key] = el.innerHTML;
+        });
+        localStorage.setItem('teaPresentationData', JSON.stringify(data));
+      }
+      
+      loadFromLocalStorage() {
+        const saved = localStorage.getItem('teaPresentationData');
+        if (saved) {
+          try {
+            const data = JSON.parse(saved);
+            const editableElements = document.querySelectorAll('[data-edit]');
+            editableElements.forEach(el => {
+              const key = el.getAttribute('data-edit');
+              if (data[key]) {
+                el.innerHTML = data[key];
+              }
+            });
+          } catch (e) {
+            console.log('Failed to load saved data');
+          }
+        }
+      }
+    }
+
+    /* ===========================================
+       SLIDE PRESENTATION CONTROLLER
+       =========================================== */
+    class SlidePresentation {
+      constructor() {
+        this.slides = document.querySelectorAll('.slide');
+        this.currentSlide = 0;
+        this.totalSlides = this.slides.length;
+        this.navDots = document.getElementById('navDots');
+        this.progressBar = document.getElementById('progressBar');
+        this.slideCounter = document.getElementById('slideCounter');
+        this.hudTitle = document.getElementById('hudTitle');
+        
+        this.setupNavDots();
+        this.setupIntersectionObserver();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupProgressBar();
+        this.setupTabs();
+      }
+      
+      setupNavDots() {
+        this.slides.forEach((slide, index) => {
+          const dot = document.createElement('button');
+          dot.setAttribute('data-label', slide.getAttribute('data-label'));
+          dot.addEventListener('click', () => this.goToSlide(index));
+          this.navDots.appendChild(dot);
+        });
+        this.updateNavDots();
+      }
+      
+      updateNavDots() {
+        const dots = this.navDots.querySelectorAll('button');
+        dots.forEach((dot, index) => {
+          dot.classList.toggle('active', index === this.currentSlide);
+        });
+        this.slideCounter.textContent = `${String(this.currentSlide + 1).padStart(2, '0')} / ${this.totalSlides}`;
+      }
+      
+      setupIntersectionObserver() {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              this.currentSlide = Array.from(this.slides).indexOf(entry.target);
+              this.updateNavDots();
+              this.updateProgressBar();
+              this.updateHudTitle();
+            }
+          });
+        }, { threshold: 0.5 });
+        
+        this.slides.forEach(slide => observer.observe(slide));
+      }
+      
+      updateHudTitle() {
+        const currentSlideEl = this.slides[this.currentSlide];
+        const label = currentSlideEl.getAttribute('data-label');
+        if (label && label !== '封面' && label !== '结语') {
+          this.hudTitle.textContent = `茶之道 · ${label}`;
+        } else if (label === '封面') {
+          this.hudTitle.textContent = '茶之道 · HTML 路演';
+        } else if (label === '结语') {
+          this.hudTitle.textContent = '茶之道 · 感谢聆听';
+        }
+      }
+      
+      setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+          if (e.target.getAttribute('contenteditable') === 'true') return;
+          
+          switch(e.key) {
+            case 'ArrowDown':
+            case 'ArrowRight':
+            case ' ':
+            case 'PageDown':
+              e.preventDefault();
+              this.nextSlide();
+              break;
+            case 'ArrowUp':
+            case 'ArrowLeft':
+            case 'PageUp':
+              e.preventDefault();
+              this.prevSlide();
+              break;
+            case 'Home':
+              e.preventDefault();
+              this.goToSlide(0);
+              break;
+            case 'End':
+              e.preventDefault();
+              this.goToSlide(this.totalSlides - 1);
+              break;
+          }
+        });
+      }
+      
+      setupTouchNav() {
+        let touchStartY = 0;
+        let touchEndY = 0;
+        
+        document.addEventListener('touchstart', (e) => {
+          touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+        
+        document.addEventListener('touchend', (e) => {
+          touchEndY = e.changedTouches[0].screenY;
+          this.handleSwipe(touchStartY, touchEndY);
+        }, { passive: true });
+      }
+      
+      handleSwipe(startY, endY) {
+        const threshold = 50;
+        const diff = startY - endY;
+        
+        if (Math.abs(diff) > threshold) {
+          if (diff > 0) {
+            this.nextSlide();
+          } else {
+            this.prevSlide();
+          }
+        }
+      }
+      
+      setupProgressBar() {
+        window.addEventListener('scroll', () => {
+          this.updateProgressBar();
+        }, { passive: true });
+      }
+      
+      updateProgressBar() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = (scrollTop / docHeight) * 100;
+        this.progressBar.style.width = progress + '%';
+      }
+      
+      setupTabs() {
+        // 冲泡标签页
+        const brewTabs = document.getElementById('brewTabs');
+        const brewPanel = document.getElementById('brewPanel');
+        if (brewTabs && brewPanel) {
+          const brewData = {
+            green: {
+              title: '绿茶冲泡要点',
+              items: [
+                '水温：80-85℃，过高会破坏鲜爽口感',
+                '器具：玻璃杯或白瓷盖碗，便于观赏',
+                '时间：2-3分钟，忌长时间闷泡',
+                '茶水比：1:50，约3克茶配150ml水'
+              ]
+            },
+            black: {
+              title: '红茶冲泡要点',
+              items: [
+                '水温：90-95℃，充分激发香气',
+                '器具：白瓷盖碗或紫砂壶均可',
+                '时间：3-5分钟，可多次冲泡',
+                '茶水比：1:50，可搭配牛奶调饮'
+              ]
+            },
+            oolong: {
+              title: '乌龙茶冲泡要点',
+              items: [
+                '水温：100℃沸水，高冲激发香气',
+                '器具：紫砂壶或盖碗，功夫茶泡法',
+                '时间：首泡洗茶，后续每泡递增',
+                '茶水比：1:20，讲究"关公巡城、韩信点兵"'
+              ]
+            },
+            puer: {
+              title: '普洱茶冲泡要点',
+              items: [
+                '水温：100℃沸水，充分唤醒茶叶',
+                '器具：紫砂壶最佳，利于保温',
+                '时间：首泡快速出汤洗茶',
+                '茶水比：1:20-30，可冲泡十余泡'
+              ]
+            }
+          };
+          
+          brewTabs.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              brewTabs.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+              
+              const tab = btn.getAttribute('data-tab');
+              const data = brewData[tab];
+              brewPanel.innerHTML = `
+                <h3>${data.title}</h3>
+                <ul>
+                  ${data.items.map(item => `<li>${item}</li>`).join('')}
+                </ul>
+              `;
+            });
+          });
+        }
+        
+        // 茶具标签页
+        const wareTabs = document.querySelectorAll('#wareTabs .tab-btn');
+        wareTabs.forEach(btn => {
+          btn.addEventListener('click', () => {
+            wareTabs.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            const view = btn.getAttribute('data-view');
+            document.querySelectorAll('.switch-view').forEach(v => v.classList.remove('active'));
+            document.getElementById(`view-${view}`).classList.add('active');
+          });
+        });
+      }
+      
+      goToSlide(index) {
+        if (index >= 0 && index < this.totalSlides) {
+          this.slides[index].scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+      
+      nextSlide() {
+        if (this.currentSlide < this.totalSlides - 1) {
+          this.goToSlide(this.currentSlide + 1);
+        }
+      }
+      
+      prevSlide() {
+        if (this.currentSlide > 0) {
+          this.goToSlide(this.currentSlide - 1);
+        }
+      }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      new InlineEditor();
+      new SlidePresentation();
+    });
+  </script>
+</body>
+</html>

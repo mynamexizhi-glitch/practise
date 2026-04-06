@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>云游四方 | 智慧旅游平台路演</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-earth: #8B7355;
+            --color-gold: #D4A574;
+            --color-cream: #F5F1E8;
+            --color-dark: #1A1A1A;
+            --color-sage: #9CAF88;
+            --color-ink: #2D3436;
+            --color-paper: #FAF8F5;
+            --shadow-warm: 0 8px 32px rgba(139, 115, 85, 0.15);
+            --shadow-soft: 0 4px 20px rgba(139, 115, 85, 0.1);
+            --ease-reveal: cubic-bezier(.22, 1, .36, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            overflow-x: hidden;
+            background: var(--color-dark);
+            color: white;
+        }
+
+        /* ========== 导航 ========== */
+        .nav-dots {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.4s var(--ease-reveal);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .nav-dot.active {
+            background: var(--color-gold);
+            transform: scale(1.5);
+            box-shadow: 0 0 15px rgba(212,165,116,0.6);
+        }
+
+        .nav-dot:hover {
+            background: rgba(212,165,116,0.7);
+        }
+
+        .page-indicator {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,0.5);
+            font-size: 12px;
+            letter-spacing: 3px;
+            z-index: 1000;
+            font-weight: 300;
+        }
+
+        /* ========== 幻灯片基础 ========== */
+        .slide {
+            height: 100vh;
+            width: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .slide-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
+            animation: breathe 20s ease-in-out infinite;
+            transform: scale(1.05);
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1.05); }
+            50% { transform: scale(1.15); }
+        }
+
+        .slide-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 3;
+            max-width: 1200px;
+            padding: 0 60px;
+            width: 100%;
+        }
+
+        /* ========== 主题变体 ========== */
+        /* theme-hero: 大图封面 + 深色遮罩 */
+        .theme-hero .slide-overlay {
+            background: linear-gradient(135deg, 
+                rgba(26,26,26,0.7) 0%, 
+                rgba(139,115,85,0.4) 50%,
+                rgba(26,26,26,0.75) 100%);
+        }
+
+        /* theme-dark: 深棕背景 */
+        .theme-dark {
+            background: var(--color-dark);
+        }
+        .theme-dark .slide-overlay {
+            background: rgba(26,26,26,0.9);
+        }
+
+        /* theme-paper: 浅纸色 */
+        .theme-paper {
+            background: var(--color-paper);
+        }
+        .theme-paper .slide-content {
+            color: var(--color-dark);
+        }
+
+        /* theme-ink: 墨绿/深褐 */
+        .theme-ink {
+            background: var(--color-ink);
+        }
+        .theme-ink .slide-overlay {
+            background: rgba(45,52,54,0.85);
+        }
+
+        /* ========== 布局系统 ========== */
+        .layout-center { text-align: center; }
+        .layout-left { text-align: left; }
+        .layout-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+        .layout-grid {
+            display: grid;
+            gap: 24px;
+            margin-top: 40px;
+        }
+        .layout-grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .layout-grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .layout-grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+        @media (max-width: 768px) {
+            .layout-split, .layout-grid-2, .layout-grid-3, .layout-grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ========== 组件系统 ========== */
+        /* Eyebrow: 小写英文标签 + 横线 */
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: lowercase;
+            color: var(--color-gold);
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: reveal 0.8s var(--ease-reveal) forwards;
+        }
+        .eyebrow::after {
+            content: '';
+            width: 40px;
+            height: 1px;
+            background: var(--color-gold);
+        }
+        .theme-paper .eyebrow {
+            color: var(--color-earth);
+        }
+        .theme-paper .eyebrow::after {
+            background: var(--color-earth);
+        }
+
+        /* Capsule: 圆角标签 */
+        .capsule {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border: 1px solid rgba(212,165,116,0.5);
+            color: var(--color-gold);
+            margin-bottom: 16px;
+        }
+        .theme-paper .capsule {
+            border-color: rgba(139,115,85,0.3);
+            color: var(--color-earth);
+        }
+
+        /* 标题 */
+        .slide-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 700;
+            line-height: 1.15;
+            margin-bottom: 24px;
+            opacity: 0;
+            transform: translateY(40px);
+            animation: reveal 1s var(--ease-reveal) 0.1s forwards;
+        }
+        .theme-paper .slide-title {
+            color: var(--color-dark);
+        }
+
+        .slide-subtitle {
+            font-size: clamp(1rem, 1.8vw, 1.2rem);
+            line-height: 1.7;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: reveal 1s var(--ease-reveal) 0.2s forwards;
+            font-weight: 300;
+        }
+        .theme-paper .slide-subtitle {
+            color: rgba(26,26,26,0.7);
+        }
+
+        /* Quote: 左边框引用 */
+        .quote {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.4rem;
+            font-style: italic;
+            color: var(--color-gold);
+            margin: 32px 0;
+            padding-left: 24px;
+            border-left: 3px solid var(--color-gold);
+            opacity: 0;
+            animation: reveal 1s var(--ease-reveal) 0.3s forwards;
+        }
+        .theme-paper .quote {
+            color: var(--color-earth);
+            border-left-color: var(--color-earth);
+        }
+
+        /* ========== 卡片系统 ========== */
+        .card {
+            background: rgba(255,255,255,0.06);
+            border-radius: 28px;
+            padding: 32px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: var(--shadow-soft);
+            transition: all 0.4s var(--ease-reveal);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: reveal 0.8s var(--ease-reveal) forwards;
+        }
+        .card:hover {
+            transform: translateY(-6px) scale(1.01);
+            box-shadow: var(--shadow-warm);
+            border-color: rgba(212,165,116,0.3);
+        }
+        .theme-paper .card {
+            background: white;
+            border: 1px solid rgba(139,115,85,0.1);
+            box-shadow: 0 4px 20px rgba(139,115,85,0.08);
+        }
+        .theme-paper .card:hover {
+            box-shadow: 0 8px 32px rgba(139,115,85,0.15);
+            border-color: rgba(139,115,85,0.2);
+        }
+
+        /* 数据卡片 */
+        .stat-card {
+            text-align: center;
+            padding: 36px 28px;
+        }
+        .stat-number {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--color-gold);
+            display: block;
+            margin-bottom: 12px;
+        }
+        .theme-paper .stat-number {
+            color: var(--color-earth);
+        }
+        .stat-label {
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        .theme-paper .stat-label {
+            color: var(--color-dark);
+        }
+        .stat-desc {
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+        .theme-paper .stat-desc {
+            color: rgba(26,26,26,0.5);
+        }
+
+        /* 功能卡片 */
+        .feature-card {
+            padding: 36px 32px;
+        }
+        .feature-icon {
+            width: 52px;
+            height: 52px;
+            margin-bottom: 20px;
+        }
+        .feature-icon svg {
+            width: 100%;
+            height: 100%;
+            stroke: var(--color-gold);
+            stroke-width: 1.5;
+            fill: none;
+        }
+        .theme-paper .feature-icon svg {
+            stroke: var(--color-earth);
+        }
+        .feature-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.25rem;
+            color: white;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .theme-paper .feature-title {
+            color: var(--color-dark);
+        }
+        .feature-desc {
+            font-size: 0.9rem;
+            line-height: 1.7;
+            opacity: 0.75;
+        }
+        .theme-paper .feature-desc {
+            color: rgba(26,26,26,0.65);
+        }
+
+        /* 痛点卡片 */
+        .pain-card {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            padding: 24px;
+            border-left: 3px solid var(--color-gold);
+        }
+        .pain-icon svg {
+            width: 36px;
+            height: 36px;
+            stroke: var(--color-gold);
+            stroke-width: 1.5;
+            fill: none;
+            flex-shrink: 0;
+        }
+        .pain-content h3 {
+            font-size: 1.1rem;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .pain-content p {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            line-height: 1.6;
+        }
+
+        /* 用户卡片 */
+        .user-card {
+            padding: 36px 32px;
+            text-align: center;
+        }
+        .user-avatar {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 20px;
+        }
+        .user-avatar svg {
+            width: 100%;
+            height: 100%;
+            stroke: var(--color-gold);
+            stroke-width: 1.5;
+            fill: none;
+        }
+        .theme-paper .user-avatar svg {
+            stroke: var(--color-earth);
+        }
+        .user-type {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.15rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .theme-paper .user-type {
+            color: var(--color-dark);
+        }
+        .user-desc {
+            font-size: 0.88rem;
+            line-height: 1.7;
+            margin-bottom: 16px;
+            opacity: 0.75;
+        }
+        .theme-paper .user-desc {
+            color: rgba(26,26,26,0.65);
+        }
+        .user-stat {
+            font-size: 0.75rem;
+            opacity: 0.5;
+            font-style: italic;
+        }
+
+        /* ========== Timeline: 年份数字卡片 ========== */
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            position: relative;
+            margin-top: 50px;
+            padding: 0 20px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 35px;
+            left: 10%;
+            right: 10%;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                var(--color-gold) 10%, 
+                var(--color-gold) 90%, 
+                transparent 100%);
+            opacity: 0.4;
+        }
+        .timeline-item {
+            text-align: center;
+            position: relative;
+            flex: 1;
+            opacity: 0;
+            animation: reveal 0.8s var(--ease-reveal) forwards;
+        }
+        .timeline-year {
+            display: inline-block;
+            padding: 10px 20px;
+            background: rgba(212,165,116,0.15);
+            border: 1px solid rgba(212,165,116,0.3);
+            border-radius: 24px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.9rem;
+            color: var(--color-gold);
+            margin-bottom: 20px;
+        }
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            background: var(--color-gold);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 0 0 4px rgba(212,165,116,0.2);
+        }
+        .timeline-text {
+            font-size: 0.85rem;
+            opacity: 0.75;
+            line-height: 1.6;
+        }
+
+        /* ========== Notebook: 笔记本样式 ========== */
+        .notebook {
+            background: var(--color-paper);
+            border-radius: 32px;
+            padding: 48px;
+            box-shadow: var(--shadow-warm);
+            position: relative;
+        }
+        .notebook::before {
+            content: '';
+            position: absolute;
+            left: 60px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent,
+                transparent 28px,
+                rgba(139,115,85,0.1) 28px,
+                rgba(139,115,85,0.1) 29px
+            );
+        }
+        .notebook-content {
+            padding-left: 40px;
+            color: var(--color-dark);
+        }
+        .notebook-line {
+            border-bottom: 1px solid rgba(139,115,85,0.1);
+            padding: 16px 0;
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+        .notebook-line:last-child {
+            border-bottom: none;
+        }
+
+        /* ========== Tab Panel ========== */
+        .tab-panel {
+            margin-top: 40px;
+        }
+        .tab-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 16px;
+        }
+        .theme-paper .tab-nav {
+            border-bottom-color: rgba(139,115,85,0.15);
+        }
+        .tab-btn {
+            padding: 10px 24px;
+            background: transparent;
+            border: none;
+            border-radius: 20px;
+            color: rgba(255,255,255,0.5);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s var(--ease-reveal);
+        }
+        .theme-paper .tab-btn {
+            color: rgba(26,26,26,0.5);
+        }
+        .tab-btn.active {
+            background: rgba(212,165,116,0.15);
+            color: var(--color-gold);
+        }
+        .theme-paper .tab-btn.active {
+            background: rgba(139,115,85,0.1);
+            color: var(--color-earth);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: reveal 0.5s var(--ease-reveal);
+        }
+
+        /* ========== Hotspot: 图片悬停注释点 ========== */
+        .hotspot-container {
+            position: relative;
+            border-radius: 28px;
+            overflow: hidden;
+        }
+        .hotspot-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .hotspot {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(212,165,116,0.9);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s var(--ease-reveal);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        .hotspot::before {
+            content: '+';
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 300;
+        }
+        .hotspot:hover {
+            transform: scale(1.2);
+            background: var(--color-gold);
+        }
+        .hotspot-tooltip {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(26,26,26,0.95);
+            padding: 16px 20px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s var(--ease-reveal);
+            border: 1px solid rgba(212,165,116,0.3);
+        }
+        .hotspot:hover .hotspot-tooltip {
+            opacity: 1;
+            visibility: visible;
+            bottom: 55px;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(212,165,116,0.4); }
+            50% { box-shadow: 0 0 0 12px rgba(212,165,116,0); }
+        }
+
+        /* ========== CTA按钮 ========== */
+        .cta-button {
+            display: inline-block;
+            padding: 16px 40px;
+            background: transparent;
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.4s var(--ease-reveal);
+            margin-top: 24px;
+        }
+        .cta-button:hover {
+            background: var(--color-gold);
+            border-color: var(--color-gold);
+            color: var(--color-dark);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-warm);
+        }
+        .cta-primary {
+            background: var(--color-gold);
+            border-color: var(--color-gold);
+            color: var(--color-dark);
+        }
+        .cta-primary:hover {
+            background: white;
+            border-color: white;
+        }
+        .theme-paper .cta-button {
+            border-color: rgba(139,115,85,0.4);
+            color: var(--color-dark);
+        }
+        .theme-paper .cta-button:hover {
+            background: var(--color-earth);
+            border-color: var(--color-earth);
+            color: white;
+        }
+
+        /* ========== 滚动提示 ========== */
+        .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            animation: reveal 1s var(--ease-reveal) 0.8s forwards;
+        }
+        .scroll-hint-text {
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.5);
+            animation: fadeInOut 2s ease-in-out infinite;
+        }
+        .scroll-hint svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--color-gold);
+            stroke-width: 1.5;
+            fill: none;
+            animation: bounce 1.5s ease-in-out infinite;
+        }
+
+        /* ========== 动画关键帧 ========== */
+        @keyframes reveal {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
+        }
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        /* 延迟层级 */
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+
+        /* 高亮文本 */
+        .highlight {
+            color: var(--color-gold);
+        }
+        .theme-paper .highlight {
+            color: var(--color-earth);
+        }
+
+        /* 细线分隔 */
+        .divider {
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+            margin: 32px 0;
+        }
+        .theme-paper .divider {
+            background: rgba(139,115,85,0.15);
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .slide-content {
+                padding: 0 30px;
+            }
+            .card {
+                padding: 24px;
+                border-radius: 20px;
+            }
+            .timeline {
+                flex-direction: column;
+                gap: 30px;
+            }
+            .timeline::before {
+                display: none;
+            }
+            .notebook {
+                padding: 32px 24px;
+            }
+            .notebook::before {
+                left: 40px;
+            }
+            .notebook-content {
+                padding-left: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航点 -->
+    <div class="nav-dots">
+        <div class="nav-dot active" data-slide="0"></div>
+        <div class="nav-dot" data-slide="1"></div>
+        <div class="nav-dot" data-slide="2"></div>
+        <div class="nav-dot" data-slide="3"></div>
+        <div class="nav-dot" data-slide="4"></div>
+        <div class="nav-dot" data-slide="5"></div>
+        <div class="nav-dot" data-slide="6"></div>
+        <div class="nav-dot" data-slide="7"></div>
+        <div class="nav-dot" data-slide="8"></div>
+        <div class="nav-dot" data-slide="9"></div>
+    </div>
+
+    <!-- 页码 -->
+    <div class="page-indicator">
+        <span id="current-page">01</span> / 10
+    </div>
+
+    <!-- ==================== SLIDE 1: 封面 (theme-hero) ==================== -->
+    <section class="slide theme-hero" id="slide-0">
+        <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80');"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content layout-center" style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; padding-bottom: 120px; text-align: center;">
+            <div class="eyebrow" style="font-family: 'Noto Sans SC', sans-serif; font-weight: 300; letter-spacing: 4px;">wanderlust · explore · discover</div>
+            
+            <div style="margin-bottom: 20px;">
+                <span style="font-family: 'Ma Shan Zheng', cursive; font-size: 1.5rem; color: var(--color-gold); letter-spacing: 8px;">智慧旅行</span>
+            </div>
+            
+            <h1 class="slide-title" style="font-family: 'ZCOOL XiaoWei', serif; font-size: clamp(4rem, 10vw, 7rem); margin-bottom: 30px;">
+                云游四方
+            </h1>
+            
+            <div style="display: flex; gap: 40px; justify-content: center; margin-bottom: 30px; opacity: 0; animation: reveal 1s var(--ease-reveal) 0.4s forwards;">
+                <div style="text-align: center;">
+                    <div style="font-family: 'Noto Serif SC', serif; font-size: 2rem; color: var(--color-gold); font-weight: 600;">AI</div>
+                    <div style="font-size: 0.75rem; letter-spacing: 2px; opacity: 0.7; margin-top: 4px;">智能规划</div>
+                </div>
+                <div style="width: 1px; background: rgba(255,255,255,0.2);"></div>
+                <div style="text-align: center;">
+                    <div style="font-family: 'Noto Serif SC', serif; font-size: 2rem; color: var(--color-gold); font-weight: 600;">AR</div>
+                    <div style="font-size: 0.75rem; letter-spacing: 2px; opacity: 0.7; margin-top: 4px;">沉浸体验</div>
+                </div>
+                <div style="width: 1px; background: rgba(255,255,255,0.2);"></div>
+                <div style="text-align: center;">
+                    <div style="font-family: 'Noto Serif SC', serif; font-size: 2rem; color: var(--color-gold); font-weight: 600;">VR</div>
+                    <div style="font-size: 0.75rem; letter-spacing: 2px; opacity: 0.7; margin-top: 4px;">虚拟预览</div>
+                </div>
+            </div>
+            
+            <p class="slide-subtitle" style="font-family: 'Noto Sans SC', sans-serif; font-weight: 300; letter-spacing: 1px; max-width: 600px; line-height: 2;">
+                用科技重新定义旅行的意义<br>
+                <span style="font-size: 0.9rem; opacity: 0.8;">从走马观花到深度沉浸 · 从跟团打卡到个性定制</span>
+            </p>
+            
+            <div style="margin-top: 40px; display: flex; gap: 20px; opacity: 0; animation: reveal 1s var(--ease-reveal) 0.6s forwards;">
+                <div style="padding: 10px 24px; border: 1px solid rgba(212,165,116,0.4); border-radius: 20px; font-size: 0.8rem; letter-spacing: 1px;">
+                    <span style="color: var(--color-gold); font-weight: 600;">10万+</span> 旅行者已加入
+                </div>
+                <div style="padding: 10px 24px; border: 1px solid rgba(212,165,116,0.4); border-radius: 20px; font-size: 0.8rem; letter-spacing: 1px;">
+                    <span style="color: var(--color-gold); font-weight: 600;">500+</span> 精选体验
+                </div>
+            </div>
+        </div>
+        <div class="scroll-hint" style="position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%);">
+            <span class="scroll-hint-text">向下滚动探索</span>
+            <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
+        </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: 困境 (theme-dark) ==================== -->
+    <section class="slide theme-dark" id="slide-1">
+        <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1920&q=80');"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content layout-left">
+            <div class="eyebrow">pain points</div>
+            <h1 class="slide-title">旅行的困境</h1>
+            <p class="slide-subtitle">传统旅游方式已无法满足新一代旅行者的需求</p>
+            
+            <div class="layout-grid" style="margin-top: 36px;">
+                <div class="card pain-card delay-1">
+                    <div class="pain-icon">
+                        <svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg>
+                    </div>
+                    <div class="pain-content">
+                        <h3>攻略碎片化</h3>
+                        <p>信息分散在小红书、马蜂窝、携程，决策困难，耗时耗力</p>
+                    </div>
+                </div>
+
+                <div class="card pain-card delay-2">
+                    <div class="pain-icon">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6 6v12"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/></svg>
+                    </div>
+                    <div class="pain-content">
+                        <h3>跟团不自由</h3>
+                        <p>传统OTA标准化产品无法满足个性需求，走马观花缺乏深度</p>
+                    </div>
+                </div>
+
+                <div class="card pain-card delay-3">
+                    <div class="pain-icon">
+                        <svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l8-4 8 4v14"/><path d="M12 7v14"/></svg>
+                    </div>
+                    <div class="pain-content">
+                        <h3>文化体验浅</h3>
+                        <p>缺乏专业导览，难以深度理解当地人文历史和文化内涵</p>
+                    </div>
+                </div>
+
+                <div class="card pain-card delay-4">
+                    <div class="pain-icon">
+                        <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="17" cy="7" r="3"/><path d="M21 21v-2a3 3 0 0 0-3-3h-1"/></svg>
+                    </div>
+                    <div class="pain-content">
+                        <h3>社交需求未满足</h3>
+                        <p>独自旅行孤单，找不到志同道合的旅伴，缺乏共鸣</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: 市场机遇 (保持原样) ==================== -->
+    <section class="slide" id="slide-2">
+        <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1920&q=80');"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content layout-center">
+            <div class="slide-number">MARKET</div>
+            <h1 class="slide-title">
+                <span class="slide-title-en">Opportunity</span>
+                风起时
+            </h1>
+            <p class="slide-subtitle">旅游市场强劲复苏，沉浸式体验成为新风口</p>
+            
+            <div class="layout-grid layout-grid-4">
+                <div class="stat-card">
+                    <span class="stat-number">1.3亿</span>
+                    <div class="stat-label">2024年入境游客</div>
+                    <div class="stat-desc">同比增长61%，恢复至疫情前90%</div>
+                </div>
+                <div class="stat-card" style="animation-delay: 0.2s;">
+                    <span class="stat-number">96%</span>
+                    <div class="stat-label">外国人入境增长</div>
+                    <div class="stat-desc">免签政策效应显著释放</div>
+                </div>
+                <div class="stat-card" style="animation-delay: 0.4s;">
+                    <span class="stat-number">144%</span>
+                    <div class="stat-label">沉浸式体验增长</div>
+                    <div class="stat-desc">VR/AR旅游订单激增</div>
+                </div>
+                <div class="stat-card" style="animation-delay: 0.6s;">
+                    <span class="stat-number">65%</span>
+                    <div class="stat-label">Z世代重视文化</div>
+                    <div class="stat-desc">将独特体验列为首要考量</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: 解决方案 (theme-paper) ==================== -->
+    <section class="slide theme-paper" id="slide-3">
+        <div class="slide-content layout-split">
+            <div class="layout-left">
+                <div class="eyebrow">solution</div>
+                <h1 class="slide-title">智游无界</h1>
+                <p class="slide-subtitle">AI驱动的沉浸式旅游体验平台</p>
+                
+                <div class="quote">
+                    "从走马观花到深度沉浸，从跟团打卡到个性定制"
+                </div>
+                
+                <a href="#" class="cta-button">了解更多</a>
+            </div>
+            
+            <div class="notebook">
+                <div class="notebook-content">
+                    <div class="notebook-line">
+                        <strong style="color: var(--color-earth);">AI智能规划</strong> — 根据偏好、预算、时间自动生成专属行程
+                    </div>
+                    <div class="notebook-line">
+                        <strong style="color: var(--color-earth);">沉浸式体验</strong> — VR预览+AR导览+剧本游深度玩法
+                    </div>
+                    <div class="notebook-line">
+                        <strong style="color: var(--color-earth);">实时智能导览</strong> — 历史与现实交织，像本地人一样旅行
+                    </div>
+                    <div class="notebook-line">
+                        <strong style="color: var(--color-earth);">同路人社区</strong> — 兴趣标签匹配，找到志同道合的旅伴
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: 核心产品 (theme-ink) ==================== -->
+    <section class="slide theme-ink" id="slide-4">
+        <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1920&q=80');"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content layout-center">
+            <div class="eyebrow">core features</div>
+            <h1 class="slide-title">三大核心</h1>
+            <p class="slide-subtitle">重新定义旅行体验</p>
+            
+            <div class="tab-panel">
+                <div class="tab-nav">
+                    <button class="tab-btn active" data-tab="ai">AI管家</button>
+                    <button class="tab-btn" data-tab="immersive">沉浸体验</button>
+                    <button class="tab-btn" data-tab="ar">AR导览</button>
+                </div>
+                
+                <div class="tab-content active" id="tab-ai">
+                    <div class="layout-grid layout-grid-3">
+                        <div class="card feature-card">
+                            <div class="feature-icon">
+                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                            </div>
+                            <div class="feature-title">智能行程规划</div>
+                            <div class="feature-desc">深度学习用户偏好，自动生成最优路线</div>
+                        </div>
+                        <div class="card feature-card delay-1">
+                            <div class="feature-icon">
+                                <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M12 2a10 10 0 0 1 10 10"/></svg>
+                            </div>
+                            <div class="feature-title">动态调整优化</div>
+                            <div class="feature-desc">根据实时情况智能调整行程安排</div>
+                        </div>
+                        <div class="card feature-card delay-2">
+                            <div class="feature-icon">
+                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6"/><path d="M4.22 4.22l4.24 4.24m7.08 7.08l4.24 4.24"/><path d="M1 12h6m6 0h6"/><path d="M4.22 19.78l4.24-4.24m7.08-7.08l4.24-4.24"/></svg>
+                            </div>
+                            <div class="feature-title">私人助理服务</div>
+                            <div class="feature-desc">24小时在线，像私人助理一样懂你</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="tab-immersive">
+                    <div class="layout-grid layout-grid-3">
+                        <div class="card feature-card">
+                            <div class="feature-icon">
+                                <svg viewBox="0 0 24 24"><path d="M2 12s4-8 10-8 10 8 10 8-4 8-10 8-10-8-10-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </div>
+                            <div class="feature-title">VR提前预览</div>
+                            <div class="feature-desc">身临其境预览目的地，提前感受旅程</div>
+                        </div>
+                        <div class="card feature-card delay-1">
+                            <div class="feature-icon">
+                                <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                            </div>
+                            <div class="feature-title">精选体验库</div>
+                            <div class="feature-desc">全球特色项目，一键预订深度玩法</div>
+                        </div>
+                        <div class="card feature-card delay-2">
+                            <div class="feature-icon">
+                                <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            </div>
+                            <div class="feature-title">剧本游体验</div>
+                            <div class="feature-desc">沉浸式剧情，让旅行变成一场冒险</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="tab-ar">
+                    <div class="layout-grid layout-grid-3">
+                        <div class="card feature-card">
+                            <div class="feature-icon">
+                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+                            </div>
+                            <div class="feature-title">实时景点讲解</div>
+                            <div class="feature-desc">AR识别景点，自动触发专业讲解</div>
+                        </div>
+                        <div class="card feature-card delay-1">
+                            <div class="feature-icon">
+                                <svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                            </div>
+                            <div class="feature-title">历史场景复原</div>
+                            <div class="feature-desc">AR重现历史场景，穿越时空对话</div>
+                        </div>
+                        <div class="card feature-card delay-2">
+                            <div class="feature-icon">
+                                <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+                            </div>
+                            <div class="feature-title">语音互动导览</div>
+                            <div class="feature-desc">语音提问，AI实时解答，深度理解</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: 用户画像 (theme-paper) ==================== -->
+    <section class="slide theme-paper" id="slide-5">
+        <div class="slide-content layout-center">
+            <div class="eyebrow">who we serve</div>
+            <h1 class="slide-title">为谁而行</h1>
+            <div class="quote" style="max-width: 600px; margin: 24px auto 40px;">
+                "旅行不只是到达，更是发现"
+            </div>
+            
+            <div class="layout-grid layout-grid-3">
+                <div class="card user-card">
+                    <div class="user-avatar">
+                        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <span class="capsule">gen z</span>
+                    <div class="user-type">Z世代探索者</div>
+                    <div class="user-desc">00后大学生/职场新人，追求独特文化体验，热衷社交分享</div>
+                    <div class="user-stat">占比35% · 客单价¥3000-8000</div>
+                </div>
+
+                <div class="card user-card delay-1">
+                    <div class="user-avatar">
+                        <svg viewBox="0 0 24 24"><path d="M18 20a6 6 0 0 0-12 0"/><circle cx="12" cy="10" r="4"/></svg>
+                    </div>
+                    <span class="capsule">silver</span>
+                    <div class="user-type">银发慢游族</div>
+                    <div class="user-desc">60后退休群体，从跟团打卡到慢游深耕，注重文化底蕴</div>
+                    <div class="user-stat">占比30% · 客单价¥5000-15000</div>
+                </div>
+
+                <div class="card user-card delay-2">
+                    <div class="user-avatar">
+                        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                    </div>
+                    <span class="capsule">nomad</span>
+                    <div class="user-type">数字游民</div>
+                    <div class="user-desc">90后自由职业者，城市微度假+远程办公，追求工作生活平衡</div>
+                    <div class="user-stat">占比25% · 客单价¥2000-6000</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: 竞争优势 (theme-dark) ==================== -->
+    <section class="slide theme-dark" id="slide-6">
+        <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1920&q=80');"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content layout-center">
+            <div class="eyebrow">why us</div>
+            <h1 class="slide-title">核心壁垒</h1>
+            <p class="slide-subtitle">四大差异化竞争优势 · 点击探索</p>
+            
+            <div class="hotspot-container" id="hotspot-container" style="max-width: 900px; margin: 40px auto 0; height: 350px; position: relative; background: transparent;">
+                <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1200&q=80" alt="旅行场景" style="width: 100%; height: 100%; object-fit: cover; border-radius: 28px; opacity: 0.6;">
+                
+                <div class="hotspot" data-index="0" style="top: 30%; left: 20%;">
+                    <div class="hotspot-tooltip">AI个性化 vs 标准化产品</div>
+                </div>
+                <div class="hotspot" data-index="1" style="top: 50%; left: 50%;">
+                    <div class="hotspot-tooltip">智能整合 vs 信息碎片</div>
+                </div>
+                <div class="hotspot" data-index="2" style="top: 40%; left: 75%;">
+                    <div class="hotspot-tooltip">AR沉浸 vs 固定讲解</div>
+                </div>
+                <div class="hotspot" data-index="3" style="top: 70%; left: 35%;">
+                    <div class="hotspot-tooltip">垂直社交 vs 泛社交</div>
+                </div>
+                
+                <!-- 弹出文本框容器 -->
+                <div id="popup-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(26,26,26,0.95); border-radius: 28px; display: none; align-items: center; justify-content: center; gap: 30px; padding: 40px; z-index: 100;">
+                    <div class="popup-card" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(212,165,116,0.3); border-radius: 24px; padding: 40px; max-width: 350px; text-align: center;">
+                        <div style="font-size: 1.3rem; color: var(--color-gold); margin-bottom: 16px; font-weight: 600;">传统方式</div>
+                        <div id="popup-left" style="font-size: 1rem; line-height: 1.7;"></div>
+                    </div>
+                    <div style="font-size: 2rem; color: var(--color-gold);">→</div>
+                    <div class="popup-card" style="background: rgba(212,165,116,0.15); border: 1px solid var(--color-gold); border-radius: 24px; padding: 40px; max-width: 350px; text-align: center;">
+                        <div style="font-size: 1.3rem; color: var(--color-gold); margin-bottom: 16px; font-weight: 600;">云游四方</div>
+                        <div id="popup-right" style="font-size: 1rem; line-height: 1.7;"></div>
+                    </div>
+                    <button id="popup-close" style="position: absolute; top: 20px; right: 20px; background: transparent; border: 1px solid rgba(255,255,255,0.3); color: white; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.5rem; display: flex; align-items: center; justify-content: center;">×</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: 里程碑 (theme-dark) ==================== -->
+    <section class="slide theme-dark" id="slide-7">
+        <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1920&q=80');"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content layout-center">
+            <div class="eyebrow">milestones</div>
+            <h1 class="slide-title">足迹</h1>
+            <p class="slide-subtitle">每一步，都算数</p>
+            
+            <div class="timeline">
+                <div class="timeline-item delay-1">
+                    <div class="timeline-year">2023 Q4</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-text">产品立项<br>核心团队组建</div>
+                </div>
+
+                <div class="timeline-item delay-2">
+                    <div class="timeline-year">2024 Q1</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-text">APP上线<br>10万种子用户</div>
+                </div>
+
+                <div class="timeline-item delay-3">
+                    <div class="timeline-year">2024 Q3</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-text">完成Pre-A轮<br>签约500+供应商</div>
+                </div>
+
+                <div class="timeline-item delay-4">
+                    <div class="timeline-year">2025 Q1</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-text">用户破百万<br>覆盖100+城市</div>
+                </div>
+
+                <div class="timeline-item delay-5">
+                    <div class="timeline-year">2025 Q3</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-text">拓展海外市场<br>启动A轮融资</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: 团队 (theme-ink) ==================== -->
+    <section class="slide theme-ink" id="slide-8">
+        <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1920&q=80');"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content layout-center" style="padding-top: 20px;">
+            <div class="eyebrow">our team</div>
+            <h1 class="slide-title" style="margin-bottom: 16px;">同路人</h1>
+            <p class="slide-subtitle" style="margin-bottom: 24px;">热爱旅行，更懂科技</p>
+            
+            <div class="layout-grid layout-grid-3" style="margin-bottom: 24px; margin-top: 20px;">
+                <div class="card stat-card" style="padding: 24px;">
+                    <span class="stat-number">10+</span>
+                    <div class="stat-label">旅游行业经验</div>
+                    <div class="stat-desc">核心团队来自携程、马蜂窝、Airbnb</div>
+                </div>
+                <div class="card stat-card delay-1" style="padding: 24px;">
+                    <span class="stat-number">3</span>
+                    <div class="stat-label">连续创业者</div>
+                    <div class="stat-desc">曾成功创立千万级用户产品</div>
+                </div>
+                <div class="card stat-card delay-2" style="padding: 24px;">
+                    <span class="stat-number">40+</span>
+                    <div class="stat-label">产研团队</div>
+                    <div class="stat-desc">AI/AR/移动开发顶尖人才</div>
+                </div>
+            </div>
+
+            <div class="divider" style="margin: 20px 0;"></div>
+
+            <h3 style="font-size: 1rem; color: var(--color-gold); margin-bottom: 16px; letter-spacing: 2px; text-transform: uppercase;">合作伙伴</h3>
+            <div class="layout-grid layout-grid-5" style="max-width: 800px; margin: 0 auto;">
+                <div class="card" style="padding: 16px; text-align: center; font-size: 0.85rem;">故宫博物院</div>
+                <div class="card" style="padding: 16px; text-align: center; font-size: 0.85rem;">敦煌研究院</div>
+                <div class="card" style="padding: 16px; text-align: center; font-size: 0.85rem;">丽江古城</div>
+                <div class="card" style="padding: 16px; text-align: center; font-size: 0.85rem;">三亚旅文</div>
+                <div class="card" style="padding: 16px; text-align: center; font-size: 0.85rem;">上海文旅</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: CTA (theme-hero) ==================== -->
+    <section class="slide theme-hero" id="slide-9">
+        <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1920&q=80');"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content layout-center">
+            <div class="eyebrow">start your journey</div>
+            <h1 class="slide-title">即刻启程</h1>
+            <p class="slide-subtitle">10万+旅行者已加入，开启智慧旅行新体验</p>
+            
+            <div class="layout-grid layout-grid-3" style="max-width: 800px; margin: 36px auto;">
+                <div class="card stat-card">
+                    <span class="stat-number">500+</span>
+                    <div class="stat-label">精选体验</div>
+                    <div class="stat-desc">覆盖全球100+城市</div>
+                </div>
+                <div class="card stat-card delay-1">
+                    <span class="stat-number">98%</span>
+                    <div class="stat-label">好评率</div>
+                    <div class="stat-desc">用户真实口碑</div>
+                </div>
+                <div class="card stat-card delay-2">
+                    <span class="stat-number">0元</span>
+                    <div class="stat-label">新用户福利</div>
+                    <div class="stat-desc">首单立减100元</div>
+                </div>
+            </div>
+
+            <div style="max-width: 600px; margin: 0 auto 32px; font-size: 1rem; opacity: 0.8; line-height: 1.8;">
+                世界很大，旅途很长<br>
+                别让攻略困住你的脚步，别让孤单阻挡你的远方<br>
+                <span class="highlight">云游四方</span>，让每一次出发都成为难忘的故事
+            </div>
+
+            <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                <a href="#" class="cta-button cta-primary">立即下载APP</a>
+                <a href="#" class="cta-button">了解更多</a>
+            </div>
+
+            <div style="margin-top: 32px; font-size: 0.75rem; opacity: 0.4; letter-spacing: 1px;">
+                iOS · Android · 微信小程序
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // 幻灯片控制
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.nav-dot');
+        const pageIndicator = document.getElementById('current-page');
+        let currentSlide = 0;
+        let isScrolling = false;
+
+        function updateNavigation() {
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+            pageIndicator.textContent = String(currentSlide + 1).padStart(2, '0');
+        }
+
+        function goToSlide(index) {
+            if (index < 0 || index >= slides.length || isScrolling) return;
+            isScrolling = true;
+            currentSlide = index;
+            slides[index].scrollIntoView({ behavior: 'smooth' });
+            updateNavigation();
+            setTimeout(() => { isScrolling = false; }, 800);
+        }
+
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => goToSlide(index));
+        });
+
+        // Tab切换
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tabId = this.dataset.tab;
+                const panel = this.closest('.tab-panel');
+                
+                panel.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                panel.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById('tab-' + tabId).classList.add('active');
+            });
+        });
+
+        // 滚轮控制
+        let wheelTimeout;
+        window.addEventListener('wheel', (e) => {
+            clearTimeout(wheelTimeout);
+            wheelTimeout = setTimeout(() => {
+                if (e.deltaY > 0) goToSlide(currentSlide + 1);
+                else goToSlide(currentSlide - 1);
+            }, 50);
+        }, { passive: true });
+
+        // 键盘控制
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+                e.preventDefault();
+                goToSlide(currentSlide + 1);
+            } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                e.preventDefault();
+                goToSlide(currentSlide - 1);
+            }
+        });
+
+        // 触摸控制
+        let touchStartY = 0;
+        window.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        });
+        window.addEventListener('touchend', (e) => {
+            const diff = touchStartY - e.changedTouches[0].clientY;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) goToSlide(currentSlide + 1);
+                else goToSlide(currentSlide - 1);
+            }
+        });
+
+        // Hotspot点击弹出
+        const hotspotData = [
+            { left: '传统OTA标准化产品<br>千人一面，缺乏个性', right: 'AI个性化定制<br>千人千面，专属行程' },
+            { left: '攻略信息碎片化<br>分散在各平台，决策困难', right: '智能整合规划<br>一键生成完整行程' },
+            { left: '传统导游固定讲解<br>互动性弱，体验单一', right: 'AR沉浸体验<br>历史复原，身临其境' },
+            { left: '社交平台泛社交<br>匹配度低，难以深交', right: '旅行垂直社交<br>精准匹配，志同道合' }
+        ];
+
+        const popupOverlay = document.getElementById('popup-overlay');
+        const popupLeft = document.getElementById('popup-left');
+        const popupRight = document.getElementById('popup-right');
+        const popupClose = document.getElementById('popup-close');
+
+        document.querySelectorAll('.hotspot').forEach((hotspot, index) => {
+            hotspot.addEventListener('click', function(e) {
+                e.stopPropagation();
+                popupLeft.innerHTML = hotspotData[index].left;
+                popupRight.innerHTML = hotspotData[index].right;
+                popupOverlay.style.display = 'flex';
+            });
+        });
+
+        popupClose.addEventListener('click', function(e) {
+            e.stopPropagation();
+            popupOverlay.style.display = 'none';
+        });
+
+        popupOverlay.addEventListener('click', function(e) {
+            if (e.target === popupOverlay) {
+                popupOverlay.style.display = 'none';
+            }
+        });
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const index = Array.from(slides).indexOf(entry.target);
+                    if (index !== currentSlide) {
+                        currentSlide = index;
+                        updateNavigation();
+                    }
+                }
+            });
+        }, { threshold: 0.5 });
+
+        slides.forEach(slide => observer.observe(slide));
+    </script>
+</body>
+</html>

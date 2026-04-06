@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>找实习攻略 | Internship Hunt</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ===========================================
+           CSS CUSTOM PROPERTIES (THEME)
+           =========================================== */
+        :root {
+            /* Colors - Creative Voltage Style */
+            --bg-primary: #0066ff;
+            --bg-dark: #1a1a2e;
+            --bg-gradient: linear-gradient(135deg, #0066ff 0%, #1a1a2e 50%, #0d0d1a 100%);
+            --accent-neon: #d4ff00;
+            --accent-cyan: #00ffff;
+            --accent-pink: #ff00aa;
+            --text-light: #ffffff;
+            --text-dim: rgba(255, 255, 255, 0.7);
+            
+            /* Typography */
+            --font-display: 'Syne', 'Noto Sans SC', sans-serif;
+            --font-body: 'Noto Sans SC', sans-serif;
+            --font-mono: 'Space Mono', monospace;
+            
+            /* Sizes - 使用 clamp 实现响应式 */
+            --title-hero: clamp(2.5rem, 8vw, 6rem);
+            --title-large: clamp(2rem, 6vw, 4.5rem);
+            --title-medium: clamp(1.5rem, 4vw, 3rem);
+            --title-small: clamp(1.2rem, 3vw, 2rem);
+            --body-large: clamp(1rem, 2vw, 1.5rem);
+            --body-normal: clamp(0.875rem, 1.5vw, 1.125rem);
+            --body-small: clamp(0.75rem, 1.2vw, 1rem);
+            --mono-size: clamp(0.7rem, 1.2vw, 0.9rem);
+            
+            /* Spacing */
+            --slide-padding: clamp(1.5rem, 5vw, 4rem);
+            --content-gap: clamp(1rem, 3vw, 2.5rem);
+            --element-gap: clamp(0.5rem, 1.5vw, 1.5rem);
+            
+            /* Animation */
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --duration-fast: 0.3s;
+            --duration-normal: 0.6s;
+            --duration-slow: 1s;
+        }
+
+        /* ===========================================
+           VIEWPORT BASE STYLES (MANDATORY)
+           =========================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+            background: var(--bg-dark);
+        }
+        
+        html {
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: var(--font-body);
+            color: var(--text-light);
+            line-height: 1.6;
+            cursor: none; /* 隐藏默认光标 */
+        }
+
+        /* ===========================================
+           CUSTOM CURSOR
+           =========================================== */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--accent-neon);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease, background 0.15s ease;
+            mix-blend-mode: difference;
+        }
+        
+        .cursor.hover {
+            transform: scale(2);
+            background: var(--accent-neon);
+        }
+        
+        .cursor-dot {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+        }
+        
+        .cursor-trail {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: var(--accent-neon);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.3;
+            animation: trailFade 0.5s ease forwards;
+        }
+        
+        @keyframes trailFade {
+            to {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+        }
+
+        /* ===========================================
+           SLIDE BASE STYLES
+           =========================================== */
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: var(--bg-gradient);
+        }
+        
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            max-height: 100%;
+            overflow: hidden;
+            padding: var(--slide-padding);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===========================================
+           BACKGROUND EFFECTS
+           =========================================== */
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(212, 255, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(212, 255, 0, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+        
+        .bg-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+            animation: floatGlow 8s ease-in-out infinite;
+        }
+        
+        .bg-glow-1 { top: -200px; right: -100px; }
+        .bg-glow-2 { bottom: -200px; left: -100px; background: radial-gradient(circle, rgba(212, 255, 0, 0.1) 0%, transparent 70%); }
+        
+        @keyframes floatGlow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+        
+        .halftone {
+            position: absolute;
+            inset: 0;
+            opacity: 0.05;
+            background-image: radial-gradient(circle, var(--accent-neon) 1px, transparent 1px);
+            background-size: 8px 8px;
+            pointer-events: none;
+        }
+
+        /* ===========================================
+           ANIMATION CLASSES
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+        
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-spring);
+        }
+        
+        .slide.visible .reveal-scale {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-60px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+        
+        .slide.visible .reveal-left {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(60px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+        
+        .slide.visible .reveal-right {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        /* Stagger delays */
+        .reveal:nth-child(1), .reveal-scale:nth-child(1), .reveal-left:nth-child(1) { transition-delay: 0.1s; }
+        .reveal:nth-child(2), .reveal-scale:nth-child(2), .reveal-left:nth-child(2) { transition-delay: 0.2s; }
+        .reveal:nth-child(3), .reveal-scale:nth-child(3), .reveal-left:nth-child(3) { transition-delay: 0.3s; }
+        .reveal:nth-child(4), .reveal-scale:nth-child(4), .reveal-left:nth-child(4) { transition-delay: 0.4s; }
+        .reveal:nth-child(5), .reveal-scale:nth-child(5), .reveal-left:nth-child(5) { transition-delay: 0.5s; }
+        .reveal:nth-child(6), .reveal-scale:nth-child(6), .reveal-left:nth-child(6) { transition-delay: 0.6s; }
+
+        /* ===========================================
+           TYPOGRAPHY STYLES
+           =========================================== */
+        .title-hero {
+            font-family: var(--font-display);
+            font-size: var(--title-hero);
+            font-weight: 800;
+            line-height: 1.1;
+            text-align: center;
+            background: linear-gradient(135deg, var(--text-light) 0%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .title-large {
+            font-family: var(--font-display);
+            font-size: var(--title-large);
+            font-weight: 700;
+            line-height: 1.2;
+            text-align: center;
+        }
+        
+        .title-medium {
+            font-family: var(--font-display);
+            font-size: var(--title-medium);
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        .title-small {
+            font-family: var(--font-display);
+            font-size: var(--title-small);
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        
+        .body-large {
+            font-family: var(--font-body);
+            font-size: var(--body-large);
+            font-weight: 400;
+            line-height: 1.6;
+            color: var(--text-dim);
+        }
+        
+        .body-normal {
+            font-family: var(--font-body);
+            font-size: var(--body-normal);
+            font-weight: 400;
+            line-height: 1.6;
+        }
+        
+        .mono-text {
+            font-family: var(--font-mono);
+            font-size: var(--mono-size);
+            letter-spacing: 0.05em;
+        }
+        
+        .accent-text {
+            color: var(--accent-neon);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent-neon) 0%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ===========================================
+           SLIDE 1: TITLE
+           =========================================== */
+        .title-slide .slide-content {
+            text-align: center;
+        }
+        
+        .title-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(212, 255, 0, 0.1);
+            border: 1px solid var(--accent-neon);
+            border-radius: 50px;
+            font-family: var(--font-mono);
+            font-size: var(--body-small);
+            color: var(--accent-neon);
+            margin-bottom: var(--content-gap);
+        }
+        
+        .title-badge::before {
+            content: '◆';
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .title-subtitle {
+            font-size: var(--body-large);
+            color: var(--text-dim);
+            margin-top: var(--element-gap);
+            max-width: min(600px, 80vw);
+        }
+        
+        .scroll-hint {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--font-mono);
+            font-size: var(--body-small);
+            color: var(--text-dim);
+            opacity: 0.7;
+        }
+        
+        .scroll-arrow {
+            width: 24px;
+            height: 24px;
+            border-right: 2px solid var(--accent-neon);
+            border-bottom: 2px solid var(--accent-neon);
+            transform: rotate(45deg);
+            animation: bounceArrow 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounceArrow {
+            0%, 100% { transform: rotate(45deg) translate(0, 0); }
+            50% { transform: rotate(45deg) translate(5px, 5px); }
+        }
+
+        /* ===========================================
+           SLIDE 2: TIMELINE
+           =========================================== */
+        .timeline-container {
+            display: flex;
+            flex-direction: column;
+            gap: var(--content-gap);
+            max-width: min(800px, 90vw);
+            width: 100%;
+        }
+        
+        .timeline-item {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--element-gap);
+            padding: var(--element-gap);
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border-left: 3px solid var(--accent-neon);
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+        
+        .timeline-item:hover {
+            transform: translateX(10px);
+            background: rgba(212, 255, 0, 0.05);
+        }
+        
+        .timeline-number {
+            font-family: var(--font-mono);
+            font-size: var(--title-small);
+            font-weight: 700;
+            color: var(--accent-neon);
+            min-width: 40px;
+        }
+        
+        .timeline-content h3 {
+            font-family: var(--font-display);
+            font-size: var(--body-large);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .timeline-content p {
+            font-size: var(--body-normal);
+            color: var(--text-dim);
+        }
+
+        /* ===========================================
+           SLIDE 3: RESUME TIPS
+           =========================================== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+            gap: var(--element-gap);
+            max-width: min(1000px, 95vw);
+            width: 100%;
+        }
+        
+        .tip-card {
+            padding: var(--element-gap);
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s var(--ease-spring);
+        }
+        
+        .tip-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: var(--accent-neon);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tip-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .tip-card h3 {
+            font-family: var(--font-display);
+            font-size: var(--body-large);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .tip-card p {
+            font-size: var(--body-normal);
+            color: var(--text-dim);
+        }
+
+        /* ===========================================
+           SLIDE 4: INTERVIEW
+           =========================================== */
+        .interview-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--content-gap);
+            max-width: min(1000px, 95vw);
+            width: 100%;
+            align-items: center;
+        }
+        
+        @media (max-width: 768px) {
+            .interview-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .interview-visual {
+            display: flex;
+            flex-direction: column;
+            gap: var(--element-gap);
+        }
+        
+        .code-block {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: var(--element-gap);
+            font-family: var(--font-mono);
+            font-size: var(--mono-size);
+            border: 1px solid rgba(212, 255, 0, 0.2);
+        }
+        
+        .code-line {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .code-comment { color: var(--text-dim); }
+        .code-keyword { color: var(--accent-pink); }
+        .code-string { color: var(--accent-neon); }
+        .code-func { color: var(--accent-cyan); }
+        
+        .qa-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--element-gap);
+        }
+        
+        .qa-item {
+            padding: var(--element-gap);
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+        }
+        
+        .qa-q {
+            font-family: var(--font-display);
+            font-size: var(--body-large);
+            font-weight: 600;
+            color: var(--accent-cyan);
+            margin-bottom: 0.5rem;
+        }
+        
+        .qa-a {
+            font-size: var(--body-normal);
+            color: var(--text-dim);
+        }
+
+        /* ===========================================
+           SLIDE 5: CHANNELS
+           =========================================== */
+        .channels-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: var(--element-gap);
+            max-width: min(900px, 95vw);
+        }
+        
+        .channel-tag {
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            font-family: var(--font-display);
+            font-size: var(--body-normal);
+            font-weight: 500;
+            transition: all 0.3s var(--ease-spring);
+            cursor: pointer;
+        }
+        
+        .channel-tag:hover {
+            background: var(--accent-neon);
+            color: var(--bg-dark);
+            border-color: var(--accent-neon);
+            transform: scale(1.1) rotate(-2deg);
+        }
+        
+        .channel-tag.highlight {
+            background: rgba(212, 255, 0, 0.2);
+            border-color: var(--accent-neon);
+        }
+
+        /* ===========================================
+           SLIDE 6: CLOSING
+           =========================================== */
+        .closing-slide .slide-content {
+            text-align: center;
+        }
+        
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            background: var(--accent-neon);
+            color: var(--bg-dark);
+            font-family: var(--font-display);
+            font-size: var(--body-large);
+            font-weight: 700;
+            border-radius: 50px;
+            text-decoration: none;
+            margin-top: var(--content-gap);
+            transition: all 0.3s var(--ease-spring);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(212, 255, 0, 0.5);
+        }
+        
+        .social-links {
+            display: flex;
+            gap: var(--element-gap);
+            margin-top: var(--content-gap);
+        }
+        
+        .social-link {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .social-link:hover {
+            background: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            transform: translateY(-5px);
+        }
+
+        /* ===========================================
+           NAVIGATION
+           =========================================== */
+        .nav-dots {
+            position: fixed;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            z-index: 100;
+        }
+        
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-dot.active {
+            background: var(--accent-neon);
+            transform: scale(1.3);
+        }
+        
+        .nav-dot:hover {
+            background: var(--accent-cyan);
+        }
+        
+        .slide-counter {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            font-family: var(--font-mono);
+            font-size: var(--body-small);
+            color: var(--text-dim);
+            z-index: 100;
+        }
+        
+        .slide-counter span {
+            color: var(--accent-neon);
+        }
+
+        /* ===========================================
+           PROGRESS BAR
+           =========================================== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-neon), var(--accent-cyan));
+            z-index: 1000;
+            transition: width 0.3s ease;
+        }
+
+        /* ===========================================
+           RESPONSIVE
+           =========================================== */
+        @media (max-height: 700px) {
+            :root {
+                --slide-padding: clamp(1rem, 3vw, 2rem);
+                --content-gap: clamp(0.75rem, 2vw, 1.5rem);
+            }
+            .scroll-hint { display: none; }
+        }
+        
+        @media (max-width: 600px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-dots {
+                right: 1rem;
+            }
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Navigation Dots -->
+    <nav class="nav-dots" id="navDots"></nav>
+
+    <!-- Slide Counter -->
+    <div class="slide-counter"><span id="currentSlide">1</span> / 6</div>
+
+    <!-- ===========================================
+         SLIDE 1: TITLE
+         =========================================== -->
+    <section class="slide title-slide" id="slide-1">
+        <div class="bg-grid"></div>
+        <div class="bg-glow bg-glow-1"></div>
+        <div class="bg-glow bg-glow-2"></div>
+        <div class="halftone"></div>
+        
+        <div class="slide-content">
+            <div class="title-badge reveal">2025 实习季</div>
+            <h1 class="title-hero reveal">找实习<br><span class="gradient-text">完全攻略</span></h1>
+            <p class="title-subtitle reveal">从简历准备到面试通关，手把手教你拿下心仪 Offer</p>
+            
+            <div class="scroll-hint reveal">
+                <span>滚动浏览</span>
+                <div class="scroll-arrow"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 2: TIMELINE
+         =========================================== -->
+    <section class="slide" id="slide-2">
+        <div class="bg-grid"></div>
+        <div class="halftone"></div>
+        
+        <div class="slide-content">
+            <h2 class="title-large reveal" style="margin-bottom: var(--content-gap);">
+                <span class="accent-text">#</span>时间线规划
+            </h2>
+            
+            <div class="timeline-container">
+                <div class="timeline-item reveal-left">
+                    <div class="timeline-number">01</div>
+                    <div class="timeline-content">
+                        <h3>提前 3-6 个月</h3>
+                        <p>准备简历、完善项目、刷算法题</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item reveal-left">
+                    <div class="timeline-number">02</div>
+                    <div class="timeline-content">
+                        <h3>提前 1-2 个月</h3>
+                        <p>关注招聘信息、投递简历、准备面试</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item reveal-left">
+                    <div class="timeline-number">03</div>
+                    <div class="timeline-content">
+                        <h3>面试阶段</h3>
+                        <p>技术面 + HR 面，保持自信，展现热情</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item reveal-left">
+                    <div class="timeline-number">04</div>
+                    <div class="timeline-content">
+                        <h3>收获 Offer</h3>
+                        <p>比较选择、确认入职、开启实习之旅</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 3: RESUME TIPS
+         =========================================== -->
+    <section class="slide" id="slide-3">
+        <div class="bg-grid"></div>
+        <div class="halftone"></div>
+        
+        <div class="slide-content">
+            <h2 class="title-large reveal" style="margin-bottom: var(--content-gap);">
+                <span class="accent-text">#</span>简历优化秘籍
+            </h2>
+            
+            <div class="cards-grid">
+                <div class="tip-card reveal-scale">
+                    <div class="tip-icon">🎯</div>
+                    <h3>STAR 法则</h3>
+                    <p>情境→任务→行动→结果，用数据说话</p>
+                </div>
+                
+                <div class="tip-card reveal-scale">
+                    <div class="tip-icon">📊</div>
+                    <h3>量化成果</h3>
+                    <p>提升 50%、节省 30%、用户增长 10k+</p>
+                </div>
+                
+                <div class="tip-card reveal-scale">
+                    <div class="tip-icon">🔍</div>
+                    <h3>关键词匹配</h3>
+                    <p>研究 JD，让简历通过 ATS 筛选</p>
+                </div>
+                
+                <div class="tip-card reveal-scale">
+                    <div class="tip-icon">✨</div>
+                    <h3>项目亮点</h3>
+                    <p>技术栈 + 难点 + 你的贡献</p>
+                </div>
+                
+                <div class="tip-card reveal-scale">
+                    <div class="tip-icon">📝</div>
+                    <h3>一页原则</h3>
+                    <p>精炼内容，突出重点，拒绝堆砌</p>
+                </div>
+                
+                <div class="tip-card reveal-scale">
+                    <div class="tip-icon">🎨</div>
+                    <h3>视觉优化</h3>
+                    <p>简洁排版，适当留白，专业配色</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 4: INTERVIEW
+         =========================================== -->
+    <section class="slide" id="slide-4">
+        <div class="bg-grid"></div>
+        <div class="halftone"></div>
+        
+        <div class="slide-content">
+            <h2 class="title-large reveal" style="margin-bottom: var(--content-gap);">
+                <span class="accent-text">#</span>面试通关技巧
+            </h2>
+            
+            <div class="interview-layout">
+                <div class="interview-visual reveal-left">
+                    <div class="code-block">
+                        <div class="code-line">
+                            <span class="code-comment">// 面试准备清单</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="code-keyword">const</span> <span class="code-func">prepare</span> = () => {
+                        </div>
+                        <div class="code-line">
+                            &nbsp;&nbsp;<span class="code-func">research</span>(<span class="code-string">"公司背景"</span>);
+                        </div>
+                        <div class="code-line">
+                            &nbsp;&nbsp;<span class="code-func">review</span>(<span class="code-string">"项目经历"</span>);
+                        </div>
+                        <div class="code-line">
+                            &nbsp;&nbsp;<span class="code-func">practice</span>(<span class="code-string">"算法题"</span>);
+                        </div>
+                        <div class="code-line">
+                            &nbsp;&nbsp;<span class="code-func">prepareQuestions</span>(); <span class="code-comment">// 反问环节</span>
+                        </div>
+                        <div class="code-line">};</div>
+                    </div>
+                </div>
+                
+                <div class="qa-list reveal-right">
+                    <div class="qa-item">
+                        <div class="qa-q">自我介绍怎么说？</div>
+                        <div class="qa-a">3 分钟版本：背景 + 亮点 + 动机，突出与岗位匹配度</div>
+                    </div>
+                    
+                    <div class="qa-item">
+                        <div class="qa-q">项目经历怎么讲？</div>
+                        <div class="qa-a">用 STAR 法则，强调你的角色和贡献，准备 2-3 个深度案例</div>
+                    </div>
+                    
+                    <div class="qa-item">
+                        <div class="qa-q">技术问题不会怎么办？</div>
+                        <div class="qa-a">坦诚说明 + 展示思考过程 + 尝试给出思路</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 5: CHANNELS
+         =========================================== -->
+    <section class="slide" id="slide-5">
+        <div class="bg-grid"></div>
+        <div class="halftone"></div>
+        
+        <div class="slide-content">
+            <h2 class="title-large reveal" style="margin-bottom: var(--content-gap);">
+                <span class="accent-text">#</span>投递渠道
+            </h2>
+            
+            <div class="channels-container">
+                <div class="channel-tag reveal-scale highlight">官网直投</div>
+                <div class="channel-tag reveal-scale">BOSS 直聘</div>
+                <div class="channel-tag reveal-scale">实习僧</div>
+                <div class="channel-tag reveal-scale">牛客网</div>
+                <div class="channel-tag reveal-scale highlight">LinkedIn</div>
+                <div class="channel-tag reveal-scale">脉脉</div>
+                <div class="channel-tag reveal-scale">学长内推</div>
+                <div class="channel-tag reveal-scale">校园宣讲</div>
+                <div class="channel-tag reveal-scale">GitHub</div>
+                <div class="channel-tag reveal-scale highlight">技术社区</div>
+            </div>
+            
+            <p class="body-large reveal" style="margin-top: var(--content-gap); text-align: center;">
+                💡 <span class="accent-text">Tip:</span> 多渠道并行，内推成功率最高！
+            </p>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 6: CLOSING
+         =========================================== -->
+    <section class="slide closing-slide" id="slide-6">
+        <div class="bg-grid"></div>
+        <div class="bg-glow bg-glow-1"></div>
+        <div class="halftone"></div>
+        
+        <div class="slide-content">
+            <div class="title-badge reveal">GOOD LUCK</div>
+            <h1 class="title-hero reveal">
+                祝你拿到<br><span class="gradient-text">Dream Offer</span>
+            </h1>
+            <p class="title-subtitle reveal">
+                准备充分 + 保持自信 = 成功
+            </p>
+            
+            <button class="cta-button reveal" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                <span>↺</span> 再看一遍
+            </button>
+            
+            <div class="social-links reveal">
+                <div class="social-link" title="GitHub">🐙</div>
+                <div class="social-link" title="Email">✉️</div>
+                <div class="social-link" title="Share">🔗</div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /* ===========================================
+           CUSTOM CURSOR
+           =========================================== */
+        const cursor = document.getElementById('cursor');
+        const cursorDot = document.getElementById('cursorDot');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+        
+        // 创建拖尾效果
+        function createTrail(x, y) {
+            const trail = document.createElement('div');
+            trail.className = 'cursor-trail';
+            trail.style.left = x + 'px';
+            trail.style.top = y + 'px';
+            document.body.appendChild(trail);
+            setTimeout(() => trail.remove(), 500);
+        }
+        
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursorDot.style.left = mouseX - 3 + 'px';
+            cursorDot.style.top = mouseY - 3 + 'px';
+            
+            // 拖尾效果（节流）
+            if (Math.random() > 0.7) {
+                createTrail(mouseX, mouseY);
+            }
+        });
+        
+        // 平滑跟随
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.15;
+            cursorY += (mouseY - cursorY) * 0.15;
+            cursor.style.left = cursorX - 10 + 'px';
+            cursor.style.top = cursorY - 10 + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+        
+        // 悬停效果
+        const hoverElements = document.querySelectorAll('a, button, .channel-tag, .tip-card, .timeline-item, .nav-dot');
+        hoverElements.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.currentSlide = 0;
+                this.totalSlides = this.slides.length;
+                this.navDots = document.getElementById('navDots');
+                this.progressBar = document.getElementById('progressBar');
+                this.currentSlideEl = document.getElementById('currentSlide');
+                
+                this.setupNavDots();
+                this.setupIntersectionObserver();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupProgressBar();
+            }
+            
+            setupNavDots() {
+                this.slides.forEach((_, index) => {
+                    const dot = document.createElement('div');
+                    dot.className = 'nav-dot';
+                    dot.addEventListener('click', () => this.goToSlide(index));
+                    this.navDots.appendChild(dot);
+                });
+                this.updateNavDots();
+            }
+            
+            updateNavDots() {
+                const dots = this.navDots.querySelectorAll('.nav-dot');
+                dots.forEach((dot, index) => {
+                    dot.classList.toggle('active', index === this.currentSlide);
+                });
+                this.currentSlideEl.textContent = this.currentSlide + 1;
+            }
+            
+            setupIntersectionObserver() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            this.currentSlide = Array.from(this.slides).indexOf(entry.target);
+                            this.updateNavDots();
+                            this.updateProgressBar();
+                        }
+                    });
+                }, { threshold: 0.5 });
+                
+                this.slides.forEach(slide => observer.observe(slide));
+            }
+            
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.target.getAttribute('contenteditable')) return;
+                    
+                    switch(e.key) {
+                        case 'ArrowDown':
+                        case 'ArrowRight':
+                        case ' ':
+                        case 'PageDown':
+                            e.preventDefault();
+                            this.nextSlide();
+                            break;
+                        case 'ArrowUp':
+                        case 'ArrowLeft':
+                        case 'PageUp':
+                            e.preventDefault();
+                            this.prevSlide();
+                            break;
+                        case 'Home':
+                            e.preventDefault();
+                            this.goToSlide(0);
+                            break;
+                        case 'End':
+                            e.preventDefault();
+                            this.goToSlide(this.totalSlides - 1);
+                            break;
+                    }
+                });
+            }
+            
+            setupTouchNav() {
+                let touchStartY = 0;
+                let touchEndY = 0;
+                
+                document.addEventListener('touchstart', (e) => {
+                    touchStartY = e.changedTouches[0].screenY;
+                }, { passive: true });
+                
+                document.addEventListener('touchend', (e) => {
+                    touchEndY = e.changedTouches[0].screenY;
+                    this.handleSwipe(touchStartY, touchEndY);
+                }, { passive: true });
+            }
+            
+            handleSwipe(startY, endY) {
+                const threshold = 50;
+                const diff = startY - endY;
+                
+                if (Math.abs(diff) > threshold) {
+                    if (diff > 0) {
+                        this.nextSlide();
+                    } else {
+                        this.prevSlide();
+                    }
+                }
+            }
+            
+            setupProgressBar() {
+                window.addEventListener('scroll', () => {
+                    this.updateProgressBar();
+                }, { passive: true });
+            }
+            
+            updateProgressBar() {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = (scrollTop / docHeight) * 100;
+                this.progressBar.style.width = progress + '%';
+            }
+            
+            goToSlide(index) {
+                if (index >= 0 && index < this.totalSlides) {
+                    this.slides[index].scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+            
+            nextSlide() {
+                if (this.currentSlide < this.totalSlides - 1) {
+                    this.goToSlide(this.currentSlide + 1);
+                }
+            }
+            
+            prevSlide() {
+                if (this.currentSlide > 0) {
+                    this.goToSlide(this.currentSlide - 1);
+                }
+            }
+        }
+        
+        new SlidePresentation();
+    </script>
+</body>
+</html>
